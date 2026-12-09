@@ -19,10 +19,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -40,6 +42,7 @@ public final class AutoCTMPackGenerator {
     private static volatile AutoCTMRules pendingRules;
     private static volatile AutoCTMConfig pendingCfg;
     private static volatile Path pendingZipPath;
+    private static volatile Path lastGeneratedZipPath;
 
     private AutoCTMPackGenerator() {}
 
@@ -81,6 +84,7 @@ public final class AutoCTMPackGenerator {
         Thread t = new Thread(() -> {
             try {
                 buildPackZip(packs, rules, cfg, zipPath);
+                lastGeneratedZipPath = zipPath;
                 allowBlockingBuild = true;
                 pendingZipPath = null;
                 statusText = "AutoCTM: Applying overlays...";
@@ -140,6 +144,7 @@ public final class AutoCTMPackGenerator {
                 }
                 buildPackZip(filteredPacks, rules, cfg, zipPath);
             }
+            lastGeneratedZipPath = zipPath;
 
             PackLocationInfo info = new PackLocationInfo(
                     PACK_ID,
@@ -154,10 +159,27 @@ public final class AutoCTMPackGenerator {
         }
     }
 
+    public static Path exportLatestPack() {
+        Path src = lastGeneratedZipPath;
+        if (src == null || !Files.isRegularFile(src)) {
+            return null;
+        }
+        try {
+            Path rpDir = FabricLoader.getInstance().getGameDir().resolve("resourcepacks");
+            Files.createDirectories(rpDir);
+            Path out = rpDir.resolve("AutoCTM-Export.zip");
+            Files.copy(src, out, StandardCopyOption.REPLACE_EXISTING);
+            return out;
+        } catch (IOException e) {
+            AutoCTMClient.LOGGER.error("Failed to export AutoCTM resource pack", e);
+            return null;
+        }
+    }
+
     private static String computeCacheKey(List<PackResources> packs, byte[] rulesBytes, AutoCTMConfig cfg) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         md.update(rulesBytes);
-        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.overlayDistance + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
+        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.autoDiscoverModded + ":" + cfg.respectExistingCtm + ":" + cfg.overlayDistance + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
         for (PackResources p : packs) {
             md.update(p.packId().getBytes(StandardCharsets.UTF_8));
         }
@@ -259,10 +281,50 @@ public final class AutoCTMPackGenerator {
         zos.closeEntry();
     }
 
+    private static void collectExistingCtm(List<PackResources> packs, Set<String> coveredBlocks, Set<String> coveredTiles) {
+        for (PackResources p : packs) {
+            if (PACK_ID.equals(p.packId())) continue;
+            for (String ns : p.getNamespaces(PackType.CLIENT_RESOURCES)) {
+                try {
+                    p.listResources(PackType.CLIENT_RESOURCES, ns, "optifine/ctm", (id, sup) -> {
+                        if (!id.getPath().endsWith(".properties")) return;
+                        try (InputStream is = sup.get()) {
+                            String text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                            for (String line : text.split("\\r?\\n")) {
+                                String trimmed = line.trim();
+                                if (trimmed.startsWith("matchBlocks=")) {
+                                    for (String tok : trimmed.substring("matchBlocks=".length()).trim().split("\\s+")) {
+                                        if (tok.isEmpty()) continue;
+                                        String base = tok.split("\\[", 2)[0];
+                                        coveredBlocks.add(base.contains(":") ? base : "minecraft:" + base);
+                                    }
+                                } else if (trimmed.startsWith("matchTiles=")) {
+                                    for (String tok : trimmed.substring("matchTiles=".length()).trim().split("\\s+")) {
+                                        if (tok.isEmpty()) continue;
+                                        String t = tok.contains("/") ? tok.substring(tok.lastIndexOf('/') + 1) : tok;
+                                        if (t.endsWith(".png")) t = t.substring(0, t.length() - 4);
+                                        coveredTiles.add(t);
+                                    }
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    });
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
     private static void buildPackZip(List<PackResources> packs, AutoCTMRules rules, AutoCTMConfig cfg, Path targetZip) throws IOException {
         Path tmpZip = targetZip.resolveSibling(targetZip.getFileName() + ".tmp");
         Path tmpPng = targetZip.resolveSibling("tile_tmp.png");
         Map<String, List<AutoCTMRules.BlockRule>> targetsMap = rules.computeTargets();
+        Set<String> coveredBlocks = new HashSet<>();
+        Set<String> coveredTiles = new HashSet<>();
+        if (cfg.respectExistingCtm) {
+            collectExistingCtm(packs, coveredBlocks, coveredTiles);
+        }
         int sources = 0;
         int maxRes = 16;
         int highResCount = 0;
@@ -279,6 +341,7 @@ public final class AutoCTMPackGenerator {
                 doneWork++;
                 progress = Math.min(0.95f, doneWork / (float) totalWork);
                 statusText = "AutoCTM: Building overlays (" + doneWork + "/" + totalWork + ") - " + src.block().replace("minecraft:", "");
+                if (coveredBlocks.contains(src.block()) || coveredTiles.contains(src.texture())) continue;
                 List<AutoCTMRules.BlockRule> targets = targetsMap.get(src.block());
                 if (targets == null || targets.isEmpty()) continue;
 
@@ -372,6 +435,7 @@ public final class AutoCTMPackGenerator {
                         .toList();
 
                 for (AutoCTMRules.GlassRule gr : rules.glassBlocks) {
+                    if (coveredBlocks.contains(gr.block()) || coveredTiles.contains(gr.texture())) continue;
                     try (NativeImage gImg = loadSolidTexture(packs, gr.texture(), true)) {
                         if (gImg == null) continue;
                         String folder = gr.block().replace(':', '_');
@@ -407,6 +471,7 @@ public final class AutoCTMPackGenerator {
             }
             if (cfg.connectedLogs && !rules.logBlocks.isEmpty()) {
                 for (AutoCTMRules.LogRule lr : rules.logBlocks) {
+                    if (coveredBlocks.contains(lr.block()) || coveredTiles.contains(lr.topTexture())) continue;
                     try (NativeImage topImg = loadSolidTexture(packs, lr.topTexture(), false)) {
                         if (topImg == null) continue;
                         String folder = lr.block().replace(':', '_');

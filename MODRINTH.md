@@ -42,7 +42,8 @@
     <b>Dirt, Paths, Sand &amp; Powder</b>: dirt, dirt paths, mud, muddy roots, sand (drifting onto grass &amp; terrain), suspicious sand/gravel, clay, terracotta, concrete, and concrete powder.<br>
     <b>Wool, Carpets, Logs &amp; Building Blocks</b>: wool &amp; carpet rug fringes over planks, connected log &amp; stripped log end-grain + bark, brick/tile/stone seams, staggered planks connected with matching slabs &amp; stairs.<br>
     <b>Connected Glass</b>: seamless glass blocks &amp; panes with optional color harmony and cross-color gradients.<br>
-    <b>In-Game Menu (Mod Menu)</b>: drag-to-rotate 3D preview with tooltips, Overlay Reach slider, per-block enable/priority/target overrides, style toggles (<code>rug_fringe</code>, <code>wool_weave</code>, <code>powder_scatter</code>, etc.), background main-menu generation bar (or <code>Before Menu</code> boot toggle), regen, and pack exclusions.
+    <b>In-Game Menu (Mod Menu)</b>: drag-to-rotate 3D preview with tooltips, Overlay Reach slider, one-click Export to <code>resourcepacks/</code>, per-block enable/priority/target overrides, style toggles (<code>rug_fringe</code>, <code>wool_weave</code>, <code>powder_scatter</code>, etc.), background main-menu generation bar (or <code>Before Menu</code> boot toggle), regen, and pack exclusions.<br>
+    <b>Modded &amp; Pack Compatibility</b>: auto-discovers solid modded blocks by sound/ID (zero config needed), respects existing hand-drawn <code>optifine/ctm/</code> rules in loaded packs, and exposes <code>AutoCTMTags</code> / <code>AutoCTMApi</code>.
   </p>
 </div>
 

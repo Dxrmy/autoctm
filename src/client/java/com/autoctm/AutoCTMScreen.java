@@ -29,6 +29,8 @@ public class AutoCTMScreen extends Screen {
     private double previewYaw = 45.0;
     private double previewPitch = 35.26;
     private boolean draggingPreview = false;
+    private String exportNotice = null;
+    private long exportNoticeUntil = 0L;
 
     public AutoCTMScreen(Screen parent) {
         super(Component.literal("AutoCTM Settings"));
@@ -372,6 +374,17 @@ public class AutoCTMScreen extends Screen {
         };
         distSlider.setTooltip(Tooltip.create(Component.literal("Adjust how far overlays reach across adjacent blocks (0.40x to 2.00x).")));
         addRenderableWidget(distSlider);
+
+        tipBtn(rx + 262, cy + 120, 62, 18,
+                "Export",
+                "Export the generated Continuity pack to .minecraft/resourcepacks/AutoCTM-Export.zip.",
+                b -> {
+                    java.nio.file.Path out = AutoCTMPackGenerator.exportLatestPack();
+                    exportNotice = out != null
+                            ? "Exported: resourcepacks/" + out.getFileName()
+                            : "Build overlays first (click Rebuild or return to Title Screen).";
+                    exportNoticeUntil = System.currentTimeMillis() + 4500L;
+                });
     }
 
     @Override
@@ -477,6 +490,9 @@ public class AutoCTMScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         gfx.centeredText(this.font, this.title, this.width / 2, 6, 0xFFFFFFFF);
+        if (exportNotice != null && System.currentTimeMillis() < exportNoticeUntil) {
+            gfx.centeredText(this.font, Component.literal(exportNotice), this.width / 2, this.height - 24, 0xFF80FF90);
+        }
         if (AutoCTMPackGenerator.getLastMaxResolution() > 64) {
             String warn = "heads up: " + AutoCTMPackGenerator.getLastMaxResolution() + "x textures detected, 64x or lower works best";
             gfx.centeredText(this.font, Component.literal(warn), this.width / 2, this.height - 13, 0xFFFFB84D);

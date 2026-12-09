@@ -23,6 +23,8 @@ public final class AutoCTMConfig {
     public boolean connectedLogs = true;
     public boolean enableSlabsAndStairs = true;
     public boolean generateOnBoot = false;
+    public boolean autoDiscoverModded = true;
+    public boolean respectExistingCtm = true;
     public double overlayDistance = 1.0;
     public String woolStyle = "rug_fringe";
     public String sandStyle = "powder_scatter";
