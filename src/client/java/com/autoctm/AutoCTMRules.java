@@ -43,6 +43,7 @@ public final class AutoCTMRules {
     ) {}
 
     public record GlassRule(String block, String texture) {}
+    public record LogRule(String block, String topTexture) {}
 
     private record TagDefaults(TagKey<Block> tag, String archetype, String family, int priority, String faces) {}
 
@@ -61,12 +62,14 @@ public final class AutoCTMRules {
 
     public final List<BlockRule> blocks;
     public final List<GlassRule> glassBlocks;
+    public final List<LogRule> logBlocks;
     public final Map<String, Set<String>> familyOverlays;
     public final byte[] rawJsonBytes;
 
-    private AutoCTMRules(List<BlockRule> blocks, List<GlassRule> glassBlocks, Map<String, Set<String>> familyOverlays, byte[] rawJsonBytes) {
+    private AutoCTMRules(List<BlockRule> blocks, List<GlassRule> glassBlocks, List<LogRule> logBlocks, Map<String, Set<String>> familyOverlays, byte[] rawJsonBytes) {
         this.blocks = blocks;
         this.glassBlocks = glassBlocks;
+        this.logBlocks = logBlocks;
         this.familyOverlays = familyOverlays;
         this.rawJsonBytes = rawJsonBytes;
     }
@@ -144,6 +147,14 @@ public final class AutoCTMRules {
                     JsonObject go = ge.getAsJsonObject();
                     String gb = go.get("block").getAsString();
                     glassByBlock.put(gb, new GlassRule(gb, go.get("texture").getAsString()));
+                }
+            }
+
+            List<LogRule> logList = new ArrayList<>();
+            if (root.has("connected_logs")) {
+                for (JsonElement le : root.getAsJsonArray("connected_logs")) {
+                    JsonObject lo = le.getAsJsonObject();
+                    logList.add(new LogRule(lo.get("block").getAsString(), lo.get("top_texture").getAsString()));
                 }
             }
 
@@ -288,10 +299,17 @@ public final class AutoCTMRules {
                 finalGlass.add(gr);
             }
 
+            List<LogRule> finalLogs = new ArrayList<>();
+            for (LogRule lr : logList) {
+                if (excluded.contains(lr.block())) continue;
+                if (!includeDisabled && cfg != null && cfg.disabledBlocks.contains(lr.block())) continue;
+                finalLogs.add(lr);
+            }
+
             ByteArrayOutputStream combinedBytes = new ByteArrayOutputStream(raw.length + dynamicFingerprint.length());
             combinedBytes.write(raw);
             combinedBytes.write(dynamicFingerprint.toString().getBytes(StandardCharsets.UTF_8));
-            return new AutoCTMRules(finalBlocks, finalGlass, fams, combinedBytes.toByteArray());
+            return new AutoCTMRules(finalBlocks, finalGlass, finalLogs, fams, combinedBytes.toByteArray());
         }
     }
 

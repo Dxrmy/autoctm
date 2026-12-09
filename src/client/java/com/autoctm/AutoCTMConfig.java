@@ -20,6 +20,7 @@ public final class AutoCTMConfig {
     public boolean animatedOverlays = true;
     public boolean connectedGlass = true;
     public boolean glassGradients = true;
+    public boolean connectedLogs = true;
     public boolean enableSlabsAndStairs = true;
     public String woolStyle = "rug_fringe";
     public String sandStyle = "powder_scatter";

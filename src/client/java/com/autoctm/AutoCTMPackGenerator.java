@@ -98,7 +98,7 @@ public final class AutoCTMPackGenerator {
     private static String computeCacheKey(List<PackResources> packs, byte[] rulesBytes, AutoCTMConfig cfg) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         md.update(rulesBytes);
-        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.enableSlabsAndStairs + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
+        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
         for (PackResources p : packs) {
             md.update(p.packId().getBytes(StandardCharsets.UTF_8));
         }
@@ -331,6 +331,25 @@ public final class AutoCTMPackGenerator {
                                 try (NativeImage tile = AutoCTMMaskLibrary.generateGlassGradientTile(gImg, i)) {
                                     writeImageEntry(zos, gradBase + "/" + i + ".png", tile, tmpPng);
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+            if (cfg.connectedLogs && !rules.logBlocks.isEmpty()) {
+                for (AutoCTMRules.LogRule lr : rules.logBlocks) {
+                    try (NativeImage topImg = loadSolidTexture(packs, lr.topTexture(), false)) {
+                        if (topImg == null) continue;
+                        String folder = lr.block().replace(':', '_');
+                        String lBase = "assets/minecraft/optifine/ctm/universal_logs/" + folder;
+                        String lProps = "matchTiles=minecraft:block/" + lr.topTexture()
+                                + "\nmethod=ctm_compact\ntiles=0-4\nconnect=block\n";
+                        zos.putNextEntry(new ZipEntry(lBase + "/log_end.properties"));
+                        zos.write(lProps.getBytes(StandardCharsets.UTF_8));
+                        zos.closeEntry();
+                        for (int i = 0; i < 5; i++) {
+                            try (NativeImage tile = AutoCTMMaskLibrary.generateCompactLogEndTile(topImg, i)) {
+                                writeImageEntry(zos, lBase + "/" + i + ".png", tile, tmpPng);
                             }
                         }
                     }

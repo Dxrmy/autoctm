@@ -512,6 +512,32 @@ public final class AutoCTMMaskLibrary {
         return out;
     }
 
+    // 5 tiles (0..4) for ctm_compact log end grain (2x2, 3x3, L-shapes)
+    public static NativeImage generateCompactLogEndTile(NativeImage src, int tileIdx) {
+        int w = src.getWidth();
+        int rim = Math.max(2, (int) Math.round(2.0 * (w / 16.0)));
+        NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
+        for (int y = 0; y < w; y++) {
+            boolean onT = y < rim, onB = y >= w - rim;
+            int sy = y < rim ? (2 * rim - 1 - y) : (y >= w - rim ? (2 * (w - rim) - 1 - y) : y);
+            sy = Math.max(rim, Math.min(w - rim - 1, sy));
+            for (int x = 0; x < w; x++) {
+                boolean onL = x < rim, onR = x >= w - rim;
+                int sx = x < rim ? (2 * rim - 1 - x) : (x >= w - rim ? (2 * (w - rim) - 1 - x) : x);
+                sx = Math.max(rim, Math.min(w - rim - 1, sx));
+                boolean keepBorder = switch (tileIdx) {
+                    case 0 -> onL || onR || onT || onB;
+                    case 2 -> onT || onB;
+                    case 3 -> onL || onR;
+                    case 4 -> (onL || onR) && (onT || onB);
+                    default -> false;
+                };
+                out.setPixel(x, y, keepBorder ? src.getPixel(x, y) : src.getPixel(sx, sy));
+            }
+        }
+        return out;
+    }
+
     // 0% -> 50% translucent gradient tile for cross-color stained glass
     public static NativeImage generateGlassGradientTile(NativeImage src, int tileIdx) {
         int w = src.getWidth();

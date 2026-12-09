@@ -46,6 +46,11 @@
       "can_overlay_families": [
         "copper"
       ]
+    },
+    "logs": {
+      "can_overlay_families": [
+        "logs"
+      ]
     }
   },
   "exclude_exact": [
@@ -90,9 +95,7 @@
   ],
   "exclude_patterns": [
     "*_ore",
-    "*_log",
     "*_wood",
-    "*_stem",
     "*_hyphae",
     "stripped_*",
     "*_glazed_terracotta",
@@ -2323,6 +2326,234 @@
       "family": "copper",
       "priority": 90,
       "target_only": true
+    },
+    {
+      "block": "minecraft:oak_log",
+      "texture": "oak_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_oak_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_oak_log",
+      "texture": "stripped_oak_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:spruce_log",
+      "texture": "spruce_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_spruce_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_spruce_log",
+      "texture": "stripped_spruce_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:birch_log",
+      "texture": "birch_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_birch_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_birch_log",
+      "texture": "stripped_birch_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:jungle_log",
+      "texture": "jungle_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_jungle_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_jungle_log",
+      "texture": "stripped_jungle_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:acacia_log",
+      "texture": "acacia_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_acacia_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_acacia_log",
+      "texture": "stripped_acacia_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:dark_oak_log",
+      "texture": "dark_oak_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_dark_oak_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_dark_oak_log",
+      "texture": "stripped_dark_oak_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mangrove_log",
+      "texture": "mangrove_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_mangrove_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_mangrove_log",
+      "texture": "stripped_mangrove_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cherry_log",
+      "texture": "cherry_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_cherry_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_cherry_log",
+      "texture": "stripped_cherry_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:pale_oak_log",
+      "texture": "pale_oak_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_pale_oak_log"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_pale_oak_log",
+      "texture": "stripped_pale_oak_log",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:crimson_stem",
+      "texture": "crimson_stem",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_crimson_stem"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_crimson_stem",
+      "texture": "stripped_crimson_stem",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:warped_stem",
+      "texture": "warped_stem",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_warped_stem"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_warped_stem",
+      "texture": "stripped_warped_stem",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:bamboo_block",
+      "texture": "bamboo_block",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 500,
+      "faces": "north south east west",
+      "allowed_targets": [
+        "minecraft:stripped_bamboo_block"
+      ]
+    },
+    {
+      "block": "minecraft:stripped_bamboo_block",
+      "texture": "stripped_bamboo_block",
+      "archetype": "organic_overhang",
+      "family": "logs",
+      "priority": 200,
+      "target_only": true
     }
   ],
   "connected_glass": {
@@ -2472,5 +2703,103 @@
         "texture": "pink_stained_glass"
       }
     ]
-  }
+  },
+  "connected_logs": [
+    {
+      "block": "minecraft:oak_log",
+      "top_texture": "oak_log_top"
+    },
+    {
+      "block": "minecraft:stripped_oak_log",
+      "top_texture": "stripped_oak_log_top"
+    },
+    {
+      "block": "minecraft:spruce_log",
+      "top_texture": "spruce_log_top"
+    },
+    {
+      "block": "minecraft:stripped_spruce_log",
+      "top_texture": "stripped_spruce_log_top"
+    },
+    {
+      "block": "minecraft:birch_log",
+      "top_texture": "birch_log_top"
+    },
+    {
+      "block": "minecraft:stripped_birch_log",
+      "top_texture": "stripped_birch_log_top"
+    },
+    {
+      "block": "minecraft:jungle_log",
+      "top_texture": "jungle_log_top"
+    },
+    {
+      "block": "minecraft:stripped_jungle_log",
+      "top_texture": "stripped_jungle_log_top"
+    },
+    {
+      "block": "minecraft:acacia_log",
+      "top_texture": "acacia_log_top"
+    },
+    {
+      "block": "minecraft:stripped_acacia_log",
+      "top_texture": "stripped_acacia_log_top"
+    },
+    {
+      "block": "minecraft:dark_oak_log",
+      "top_texture": "dark_oak_log_top"
+    },
+    {
+      "block": "minecraft:stripped_dark_oak_log",
+      "top_texture": "stripped_dark_oak_log_top"
+    },
+    {
+      "block": "minecraft:mangrove_log",
+      "top_texture": "mangrove_log_top"
+    },
+    {
+      "block": "minecraft:stripped_mangrove_log",
+      "top_texture": "stripped_mangrove_log_top"
+    },
+    {
+      "block": "minecraft:cherry_log",
+      "top_texture": "cherry_log_top"
+    },
+    {
+      "block": "minecraft:stripped_cherry_log",
+      "top_texture": "stripped_cherry_log_top"
+    },
+    {
+      "block": "minecraft:pale_oak_log",
+      "top_texture": "pale_oak_log_top"
+    },
+    {
+      "block": "minecraft:stripped_pale_oak_log",
+      "top_texture": "stripped_pale_oak_log_top"
+    },
+    {
+      "block": "minecraft:crimson_stem",
+      "top_texture": "crimson_stem_top"
+    },
+    {
+      "block": "minecraft:stripped_crimson_stem",
+      "top_texture": "stripped_crimson_stem_top"
+    },
+    {
+      "block": "minecraft:warped_stem",
+      "top_texture": "warped_stem_top"
+    },
+    {
+      "block": "minecraft:stripped_warped_stem",
+      "top_texture": "stripped_warped_stem_top"
+    },
+    {
+      "block": "minecraft:bamboo_block",
+      "top_texture": "bamboo_block_top"
+    },
+    {
+      "block": "minecraft:stripped_bamboo_block",
+      "top_texture": "stripped_bamboo_block_top"
+    }
+  ]
 }
