@@ -16,7 +16,9 @@
 
 **AutoCTM** brings your worlds to life by automatically blending neighboring blocks together — grass creeping onto dirt, magma veins scorching stone, snow drifting across bricks, and planks staggering naturally — **without needing a custom CTM pack for every resource pack you use.**
 
-Just drop **AutoCTM** into your mods folder alongside **Continuity**, and it adapts on the fly to whatever resource pack you have enabled (`16x`, `32x`, `64x`, `128x`, or mixed).
+Just drop **AutoCTM** into your mods folder alongside **Continuity**, and it adapts on the fly to whatever resource pack you have enabled (`16x`, `32x`, `64x`, or mixed).
+
+> **Note:** Right now, resource packs up to **64×64** are recommended for the best visual consistency and generation speed.
 
 ## Showcase
 
