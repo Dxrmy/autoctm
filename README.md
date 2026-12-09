@@ -12,9 +12,8 @@
 
 <div align="center">
   <p>
-    <b>AutoCTM</b> brings every resource pack to life without hand-drawn CTM files.
-    It reads your active packs in real time, learns each texture's colors, mortar lines, and seams,
-    and weaves natural transitions across <b>16x</b>, <b>32x</b>, and <b>64x</b> packs automatically.
+    <b>AutoCTM</b> generates Continuity connected-texture overlays on the fly from whatever resource packs you already have loaded.
+    No hand-drawn CTM files needed. Works with <b>16x</b>, <b>32x</b>, and <b>64x</b> packs.
   </p>
   <p>
     <img src="https://img.shields.io/badge/Minecraft-26.3-4CAF50?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft 26.3" />
@@ -38,12 +37,12 @@
 <div align="center">
   <h2>What It Does</h2>
   <p>
-    <b>Organic Overgrowth &amp; Drifts</b>: grass, snowy grass, moss, pale moss, snow, mycelium, podzol, nylium, and copper oxidation stages.<br>
-    <b>Creeping Veins</b>: sculk tendrils and glowing magma veins.<br>
-    <b>Clustered Ground &amp; Powder</b>: dirt, mud, muddy roots, sand, suspicious sand/gravel, clay, terracotta, and concrete powder.<br>
-    <b>Wool Rugs, Logs &amp; Smart Architecture</b>: wool rug fringes over wood planks, connected log end-grain (2x2 &amp; L-shapes) + stripped log bark, brick/tile/stone seams, staggered planks, plus slab &amp; stair targets.<br>
+    <b>Ground &amp; Overgrowth</b>: grass (overgrowing onto dirt, stone, paths, and concrete), snowy grass, moss, pale moss, snow, mycelium, podzol, nylium, and copper oxidation stages.<br>
+    <b>Veins</b>: sculk tendrils and magma veins.<br>
+    <b>Dirt, Paths, Sand &amp; Powder</b>: dirt, dirt paths, mud, muddy roots, sand (drifting onto grass &amp; terrain), suspicious sand/gravel, clay, terracotta, concrete, and concrete powder.<br>
+    <b>Wool, Carpets, Logs &amp; Building Blocks</b>: wool &amp; carpet rug fringes over planks, connected log &amp; stripped log end-grain + bark, brick/tile/stone seams, staggered planks connected with matching slabs &amp; stairs.<br>
     <b>Connected Glass</b>: seamless glass blocks &amp; panes with optional color harmony and cross-color gradients.<br>
-    <b>In-Game Mod Menu</b>: drag-to-rotate 3D previewer with hover tooltips, per-block enable/priority/target overrides, style toggles (<code>rug_fringe</code>, <code>wool_weave</code>, <code>powder_scatter</code>, etc.), async main-menu generation bar (or <code>Before Menu</code> boot toggle), regen, and pack exclusions.
+    <b>In-Game Menu (Mod Menu)</b>: drag-to-rotate 3D preview with tooltips, Overlay Reach slider, per-block enable/priority/target overrides, style toggles (<code>rug_fringe</code>, <code>wool_weave</code>, <code>powder_scatter</code>, etc.), background main-menu generation bar (or <code>Before Menu</code> boot toggle), regen, and pack exclusions.
   </p>
 </div>
 
