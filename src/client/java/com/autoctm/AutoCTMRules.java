@@ -38,6 +38,7 @@ public final class AutoCTMRules {
             String sideLipTexture,
             boolean sideLipAllowAlpha,
             Set<String> allowedTargets,
+            Set<String> disabledTargets,
             boolean targetOnly
     ) {}
 
@@ -75,6 +76,14 @@ public final class AutoCTMRules {
     }
 
     public static AutoCTMRules loadWithConfig(AutoCTMConfig cfg) throws Exception {
+        return loadInternal(cfg, false);
+    }
+
+    public static AutoCTMRules loadForUi(AutoCTMConfig cfg) throws Exception {
+        return loadInternal(cfg, true);
+    }
+
+    private static AutoCTMRules loadInternal(AutoCTMConfig cfg, boolean includeDisabled) throws Exception {
         try (InputStream is = AutoCTMRules.class.getResourceAsStream("/assets/autoctm/block_rules.json")) {
             if (is == null) {
                 throw new IllegalStateException("Missing /assets/autoctm/block_rules.json");
@@ -123,6 +132,7 @@ public final class AutoCTMRules {
                         o.has("side_lip_texture") ? o.get("side_lip_texture").getAsString() : null,
                         o.has("side_lip_allow_alpha") && o.get("side_lip_allow_alpha").getAsBoolean(),
                         allowedTargets,
+                        null,
                         o.has("target_only") && o.get("target_only").getAsBoolean()
                 ));
             }
@@ -168,6 +178,7 @@ public final class AutoCTMRules {
                                 null,
                                 false,
                                 null,
+                                null,
                                 false
                         ));
                         dynamicFingerprint.append(blkId).append(':').append(td.archetype()).append(';');
@@ -185,7 +196,11 @@ public final class AutoCTMRules {
 
             // apply java api registrations & overrides
             for (AutoCTMApi.RegisteredBlock rb : AutoCTMApi.getBlockEntries().values()) {
-                if (excluded.contains(rb.blockId())) continue;
+                if (rb.enabled() != null) {
+                    if (rb.enabled()) excluded.remove(rb.blockId());
+                    else excluded.add(rb.blockId());
+                }
+                if (excluded.contains(rb.blockId()) && (cfg == null || !cfg.enabledBlocks.contains(rb.blockId()))) continue;
                 BlockRule existing = byBlock.get(rb.blockId());
                 if (rb.isOverride() && existing != null) {
                     byBlock.put(rb.blockId(), new BlockRule(
@@ -202,6 +217,7 @@ public final class AutoCTMRules {
                             rb.sideLipTexture() != null ? rb.sideLipTexture() : existing.sideLipTexture(),
                             rb.sideLipAllowAlpha() != null ? rb.sideLipAllowAlpha() : existing.sideLipAllowAlpha(),
                             rb.allowedTargets() != null ? rb.allowedTargets() : existing.allowedTargets(),
+                            rb.disabledTargets() != null ? rb.disabledTargets() : existing.disabledTargets(),
                             existing.targetOnly()
                     ));
                 } else {
@@ -219,6 +235,7 @@ public final class AutoCTMRules {
                             rb.sideLipTexture(),
                             rb.sideLipAllowAlpha() != null && rb.sideLipAllowAlpha(),
                             rb.allowedTargets(),
+                            rb.disabledTargets(),
                             false
                     ));
                 }
@@ -234,8 +251,10 @@ public final class AutoCTMRules {
             // user config always wins last
             List<BlockRule> finalBlocks = new ArrayList<>();
             for (BlockRule r : byBlock.values()) {
-                if (excluded.contains(r.block())) continue;
-                if (cfg != null && cfg.disabledBlocks.contains(r.block())) continue;
+                boolean userEnabled = cfg != null && cfg.enabledBlocks.contains(r.block());
+                if (!userEnabled && excluded.contains(r.block())) continue;
+                if (!includeDisabled && cfg != null && cfg.disabledBlocks.contains(r.block())) continue;
+                if (cfg != null && !cfg.enableSlabsAndStairs && r.targetOnly()) continue;
                 int prio = (cfg != null && cfg.priorityOverrides.containsKey(r.block()))
                         ? cfg.priorityOverrides.get(r.block())
                         : r.priority();
@@ -254,7 +273,7 @@ public final class AutoCTMRules {
                     finalBlocks.add(new BlockRule(
                             r.block(), r.texture(), arch, r.family(), prio,
                             r.faces(), r.tintIndex(), r.tintBlock(), r.canOverlayFamilies(),
-                            r.allowAlpha(), r.sideLipTexture(), r.sideLipAllowAlpha(), r.allowedTargets(), r.targetOnly()
+                            r.allowAlpha(), r.sideLipTexture(), r.sideLipAllowAlpha(), r.allowedTargets(), r.disabledTargets(), r.targetOnly()
                     ));
                 } else {
                     finalBlocks.add(r);
@@ -263,8 +282,9 @@ public final class AutoCTMRules {
 
             List<GlassRule> finalGlass = new ArrayList<>();
             for (GlassRule gr : glassByBlock.values()) {
-                if (excluded.contains(gr.block())) continue;
-                if (cfg != null && cfg.disabledBlocks.contains(gr.block())) continue;
+                boolean userEnabled = cfg != null && cfg.enabledBlocks.contains(gr.block());
+                if (!userEnabled && excluded.contains(gr.block())) continue;
+                if (!includeDisabled && cfg != null && cfg.disabledBlocks.contains(gr.block())) continue;
                 finalGlass.add(gr);
             }
 
@@ -276,6 +296,10 @@ public final class AutoCTMRules {
     }
 
     public Map<String, List<BlockRule>> computeTargets() {
+        return computeTargets(AutoCTMConfig.get());
+    }
+
+    public Map<String, List<BlockRule>> computeTargets(AutoCTMConfig cfg) {
         Map<String, List<BlockRule>> map = new LinkedHashMap<>();
         for (BlockRule src : blocks) {
             if (src.targetOnly()) continue;
@@ -288,6 +312,8 @@ public final class AutoCTMRules {
                 if (!allowedFams.contains(dst.family())) continue;
                 if (dst.family().equals(src.family()) && src.priority() <= dst.priority()) continue;
                 if (src.allowedTargets() != null && !src.allowedTargets().contains(dst.block())) continue;
+                if (src.disabledTargets() != null && src.disabledTargets().contains(dst.block())) continue;
+                if (cfg != null && cfg.disabledPairs.contains(src.block() + "->" + dst.block())) continue;
                 targets.add(dst);
             }
             if (!targets.isEmpty()) {

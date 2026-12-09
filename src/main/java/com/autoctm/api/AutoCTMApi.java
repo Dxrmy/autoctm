@@ -34,6 +34,8 @@ public final class AutoCTMApi {
             String sideLipTexture,
             Boolean sideLipAllowAlpha,
             Set<String> allowedTargets,
+            Set<String> disabledTargets,
+            Boolean enabled,
             boolean isOverride
     ) {}
 
@@ -164,6 +166,8 @@ public final class AutoCTMApi {
         private String sideLipTexture;
         private Boolean sideLipAllowAlpha;
         private Set<String> allowedTargets;
+        private Set<String> disabledTargets;
+        private Boolean enabled;
 
         private BlockRuleBuilder(String blockId, boolean isOverride) {
             this.blockId = blockId;
@@ -226,6 +230,16 @@ public final class AutoCTMApi {
             return this;
         }
 
+        public BlockRuleBuilder disabledTargets(String... targetBlockIds) {
+            this.disabledTargets = new HashSet<>(Arrays.asList(targetBlockIds));
+            return this;
+        }
+
+        public BlockRuleBuilder enabled(boolean enabled) {
+            this.enabled = enabled;
+            return this;
+        }
+
         private RegisteredBlock build() {
             if (!isOverride) {
                 if (texture == null) texture = blockId;
@@ -247,6 +261,8 @@ public final class AutoCTMApi {
                     sideLipTexture,
                     sideLipAllowAlpha,
                     allowedTargets,
+                    disabledTargets,
+                    enabled,
                     isOverride
             );
         }

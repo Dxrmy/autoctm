@@ -20,9 +20,12 @@ public final class AutoCTMConfig {
     public boolean animatedOverlays = true;
     public boolean connectedGlass = true;
     public boolean glassGradients = true;
+    public boolean enableSlabsAndStairs = true;
     public String woolStyle = "rug_fringe";
     public String sandStyle = "powder_scatter";
     public Set<String> disabledBlocks = new HashSet<>();
+    public Set<String> enabledBlocks = new HashSet<>();
+    public Set<String> disabledPairs = new HashSet<>();
     public Map<String, Integer> priorityOverrides = new HashMap<>();
     public Map<String, String> archetypeOverrides = new HashMap<>();
     public Set<String> excludedPacks = new HashSet<>();
@@ -43,6 +46,8 @@ public final class AutoCTMConfig {
                 AutoCTMConfig cfg = GSON.fromJson(json, AutoCTMConfig.class);
                 if (cfg != null) {
                     if (cfg.disabledBlocks == null) cfg.disabledBlocks = new HashSet<>();
+                    if (cfg.enabledBlocks == null) cfg.enabledBlocks = new HashSet<>();
+                    if (cfg.disabledPairs == null) cfg.disabledPairs = new HashSet<>();
                     if (cfg.priorityOverrides == null) cfg.priorityOverrides = new HashMap<>();
                     if (cfg.archetypeOverrides == null) cfg.archetypeOverrides = new HashMap<>();
                     if (cfg.excludedPacks == null) cfg.excludedPacks = new HashSet<>();

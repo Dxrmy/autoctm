@@ -32,9 +32,9 @@ public class AutoCTMScreen extends Screen {
 
     private void reloadRulePreview() {
         try {
-            this.rules = AutoCTMRules.loadWithConfig(cfg);
+            this.rules = AutoCTMRules.loadForUi(cfg);
             this.displayBlocks = rules.blocks.stream().filter(r -> !r.targetOnly()).toList();
-            this.targetsMap = rules.computeTargets();
+            this.targetsMap = rules.computeTargets(cfg);
             refreshPreviewTexture();
         } catch (Exception e) {
             AutoCTMClient.LOGGER.error("Failed to load AutoCTM rules for UI", e);
@@ -196,8 +196,13 @@ public class AutoCTMScreen extends Screen {
         addRenderableWidget(Button.builder(
                 Component.literal(selDisabled ? "Enable" : "Disable"),
                 b -> {
-                    if (selDisabled) cfg.disabledBlocks.remove(sel.block());
-                    else cfg.disabledBlocks.add(sel.block());
+                    if (selDisabled) {
+                        cfg.disabledBlocks.remove(sel.block());
+                        cfg.enabledBlocks.add(sel.block());
+                    } else {
+                        cfg.disabledBlocks.add(sel.block());
+                        cfg.enabledBlocks.remove(sel.block());
+                    }
                     cfg.save();
                     AutoCTMPackGenerator.clearCache();
                     reloadRulePreview();
@@ -295,6 +300,47 @@ public class AutoCTMScreen extends Screen {
                     init();
                 }
         ).bounds(rx, 284, 126, 20).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Slabs/Stairs: " + (cfg.enableSlabsAndStairs ? "ON" : "OFF")),
+                b -> {
+                    cfg.enableSlabsAndStairs = !cfg.enableSlabsAndStairs;
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                }
+        ).bounds(rx + 130, 284, 114, 20).build());
+
+        AutoCTMRules.BlockRule[] trio = getTrio();
+        String pairKey = trio[0].block() + "->" + trio[1].block();
+        boolean pairOff = cfg.disabledPairs.contains(pairKey);
+        addRenderableWidget(Button.builder(
+                Component.literal("A->B: " + (pairOff ? "OFF" : "ON")),
+                b -> {
+                    if (pairOff) cfg.disabledPairs.remove(pairKey);
+                    else cfg.disabledPairs.add(pairKey);
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                }
+        ).bounds(rx, 308, 126, 20).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Reset Block"),
+                b -> {
+                    cfg.disabledBlocks.remove(sel.block());
+                    cfg.enabledBlocks.remove(sel.block());
+                    cfg.priorityOverrides.remove(sel.block());
+                    cfg.archetypeOverrides.remove(sel.block());
+                    cfg.disabledPairs.removeIf(p -> p.startsWith(sel.block() + "->"));
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                }
+        ).bounds(rx + 130, 308, 114, 20).build());
     }
 
     @Override
