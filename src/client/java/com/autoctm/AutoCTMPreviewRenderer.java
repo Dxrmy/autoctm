@@ -17,7 +17,7 @@ import java.util.Optional;
 
 // renders the 3+ block isometric preview using the active pack's textures
 public final class AutoCTMPreviewRenderer {
-    public static final ResourceLocation PREVIEW_TEX_ID = ResourceLocation.fromNamespaceAndPath("autoctm", "preview_iso");
+    public static final ResourceLocation PREVIEW_TEX_ID = new ResourceLocation("autoctm", "preview_iso");
     public static final int WIDTH = 180;
     public static final int HEIGHT = 148;
 
@@ -290,7 +290,7 @@ public final class AutoCTMPreviewRenderer {
         String fullPath = path.startsWith("textures/") ? path + ".png"
                 : path.startsWith("block/") ? "textures/" + path + ".png"
                 : "textures/block/" + path + ".png";
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, fullPath);
+        ResourceLocation id = new ResourceLocation(ns, fullPath);
         Optional<Resource> res = rm.getResource(id);
         if (res.isEmpty()) return null;
         try (InputStream is = res.get().open(); NativeImage raw = NativeImage.read(is)) {

@@ -409,7 +409,7 @@ public class AutoCTMScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         int rows = rowsVisible();
         int step = (int) -Math.signum(scrollY) * 2;
         if (step != 0) {
@@ -428,7 +428,7 @@ public class AutoCTMScreen extends Screen {
                 }
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override
@@ -439,8 +439,7 @@ public class AutoCTMScreen extends Screen {
     }
 
     private void drawPanel(GuiGraphics gfx, int x, int y, int w, int h) {
-        renderMenuBackground(gfx, x, y, w, h);
-        gfx.fill(x, y, x + w, y + h, 0x66000000);
+        gfx.fill(x, y, x + w, y + h, 0x9910141A);
         gfx.fill(x, y, x + w, y + 1, 0xFF5A5A5A);
         gfx.fill(x, y + h - 1, x + w, y + h, 0xFF3A3A3A);
         gfx.fill(x, y, x + 1, y + h, 0xFF5A5A5A);
@@ -448,8 +447,8 @@ public class AutoCTMScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics gfx, int mouseX, int mouseY, float delta) {
-        super.renderBackground(gfx, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics gfx) {
+        super.renderBackground(gfx);
         int rows = rowsVisible();
         int listX = 14;
         int listY = 48;
@@ -474,6 +473,7 @@ public class AutoCTMScreen extends Screen {
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float delta) {
+        this.renderBackground(gfx);
         super.render(gfx, mouseX, mouseY, delta);
         gfx.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFFFF);
         if (AutoCTMPackGenerator.getLastMaxResolution() > 64) {

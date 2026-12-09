@@ -5,10 +5,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
-import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 
 import java.io.IOException;
@@ -141,13 +139,7 @@ public final class AutoCTMPackGenerator {
                 buildPackZip(filteredPacks, rules, cfg, zipPath);
             }
 
-            PackLocationInfo info = new PackLocationInfo(
-                    PACK_ID,
-                    Component.literal("AutoCTM Generated Overlays"),
-                    PackSource.BUILT_IN,
-                    Optional.empty()
-            );
-            return (PackResources) new FilePackResources.FileResourcesSupplier(zipPath).openPrimary(info);
+            return new FilePackResources(PACK_ID, zipPath.toFile(), true);
         } catch (Exception e) {
             AutoCTMClient.LOGGER.error("Failed to generate AutoCTM virtual resource pack", e);
             return null;
@@ -180,12 +172,12 @@ public final class AutoCTMPackGenerator {
             path = texName.substring(colon + 1);
         }
         if (path.startsWith("textures/")) {
-            return ResourceLocation.fromNamespaceAndPath(ns, path + suffix + ".png");
+            return new ResourceLocation(ns, path + suffix + ".png");
         }
         if (path.startsWith("block/")) {
-            return ResourceLocation.fromNamespaceAndPath(ns, "textures/" + path + suffix + ".png");
+            return new ResourceLocation(ns, "textures/" + path + suffix + ".png");
         }
-        return ResourceLocation.fromNamespaceAndPath(ns, "textures/block/" + path + suffix + ".png");
+        return new ResourceLocation(ns, "textures/block/" + path + suffix + ".png");
     }
 
     private static LoadedAnimTexture loadTextureStrip(List<PackResources> packs, String texName, boolean allowAlpha, boolean keepAnim) {
@@ -224,7 +216,7 @@ public final class AutoCTMPackGenerator {
                 }
                 byte[] mcmeta = null;
                 if (frames > 1) {
-                    ResourceLocation mcId = ResourceLocation.fromNamespaceAndPath(chosen.getNamespace(), chosen.getPath() + ".mcmeta");
+                    ResourceLocation mcId = new ResourceLocation(chosen.getNamespace(), chosen.getPath() + ".mcmeta");
                     IoSupplier<InputStream> mcSup = p.getResource(PackType.CLIENT_RESOURCES, mcId);
                     if (mcSup != null) {
                         try (InputStream mis = mcSup.get()) { mcmeta = mis.readAllBytes(); }
@@ -268,7 +260,7 @@ public final class AutoCTMPackGenerator {
         int highResCount = 0;
 
         try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmpZip))) {
-            String mcmeta = "{\"pack\":{\"pack_format\":34,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
+            String mcmeta = "{\"pack\":{\"pack_format\":15,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
             zos.putNextEntry(new ZipEntry("pack.mcmeta"));
             zos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();

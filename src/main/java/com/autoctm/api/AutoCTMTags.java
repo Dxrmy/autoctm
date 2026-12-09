@@ -39,6 +39,6 @@ public final class AutoCTMTags {
     public static final TagKey<Block> EXCLUDED = blockTag("excluded");
 
     private static TagKey<Block> blockTag(String path) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("autoctm", path));
+        return TagKey.create(Registries.BLOCK, new ResourceLocation("autoctm", path));
     }
 }
