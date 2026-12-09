@@ -59,7 +59,7 @@ public final class AutoCTMConfig {
                     if (cfg.woolStyle == null) cfg.woolStyle = "rug_fringe";
                     if (cfg.sandStyle == null) cfg.sandStyle = "powder_scatter";
                     if (cfg.overlayDistance <= 0.0) cfg.overlayDistance = 1.0;
-                    cfg.overlayDistance = Math.max(0.4, Math.min(2.0, cfg.overlayDistance));
+                    cfg.overlayDistance = Math.max(0.4, Math.min(3.5, cfg.overlayDistance));
                     return cfg;
                 }
             } catch (Exception e) {
