@@ -11,8 +11,10 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.zip.CRC32;
+import java.util.zip.Deflater;
+import java.util.zip.DeflaterOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -274,10 +279,68 @@ public final class AutoCTMPackGenerator {
         return lat != null ? lat.fullStrip() : null;
     }
 
-    private static void writeImageEntry(ZipOutputStream zos, String entryName, NativeImage img, Path tmpPng) throws IOException {
-        img.writeToFile(tmpPng);
+    private static final byte[] PNG_SIG = {(byte) 137, 80, 78, 71, 13, 10, 26, 10};
+
+    private static void writePngChunk(ByteArrayOutputStream out, int type, byte[] data) throws IOException {
+        byte[] lenBytes = {
+                (byte) (data.length >>> 24), (byte) (data.length >>> 16),
+                (byte) (data.length >>> 8), (byte) data.length
+        };
+        byte[] typeBytes = {
+                (byte) (type >>> 24), (byte) (type >>> 16),
+                (byte) (type >>> 8), (byte) type
+        };
+        out.write(lenBytes);
+        out.write(typeBytes);
+        out.write(data);
+        CRC32 crc = new CRC32();
+        crc.update(typeBytes);
+        crc.update(data);
+        long c = crc.getValue();
+        out.write((int) (c >>> 24));
+        out.write((int) (c >>> 16));
+        out.write((int) (c >>> 8));
+        out.write((int) c);
+    }
+
+    private static byte[] encodePngInMemory(NativeImage img) throws IOException {
+        int w = img.getWidth();
+        int h = img.getHeight();
+        ByteArrayOutputStream png = new ByteArrayOutputStream(w * h * 4 + 128);
+        png.write(PNG_SIG);
+
+        ByteBuffer ihdr = ByteBuffer.allocate(13);
+        ihdr.putInt(w).putInt(h).put((byte) 8).put((byte) 6).put((byte) 0).put((byte) 0).put((byte) 0);
+        writePngChunk(png, 0x49484452, ihdr.array());
+
+        byte[] raw = new byte[h * (1 + w * 4)];
+        int pos = 0;
+        for (int y = 0; y < h; y++) {
+            raw[pos++] = 0;
+            for (int x = 0; x < w; x++) {
+                int argb = img.getPixel(x, y);
+                raw[pos++] = (byte) ((argb >> 16) & 0xFF);
+                raw[pos++] = (byte) ((argb >> 8) & 0xFF);
+                raw[pos++] = (byte) (argb & 0xFF);
+                raw[pos++] = (byte) ((argb >>> 24) & 0xFF);
+            }
+        }
+        ByteArrayOutputStream idat = new ByteArrayOutputStream(raw.length / 2);
+        Deflater def = new Deflater(Deflater.BEST_SPEED);
+        try (DeflaterOutputStream dos = new DeflaterOutputStream(idat, def)) {
+            dos.write(raw);
+        } finally {
+            def.end();
+        }
+        writePngChunk(png, 0x49444154, idat.toByteArray());
+        writePngChunk(png, 0x49454E44, new byte[0]);
+        return png.toByteArray();
+    }
+
+    private static void writeImageEntry(ZipOutputStream zos, String entryName, NativeImage img, Path unusedTmp) throws IOException {
+        byte[] bytes = encodePngInMemory(img);
         zos.putNextEntry(new ZipEntry(entryName));
-        zos.write(Files.readAllBytes(tmpPng));
+        zos.write(bytes);
         zos.closeEntry();
     }
 
@@ -330,6 +393,7 @@ public final class AutoCTMPackGenerator {
         int highResCount = 0;
 
         try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmpZip))) {
+            zos.setLevel(Deflater.BEST_SPEED);
             String mcmeta = "{\"pack\":{\"pack_format\":97,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
             zos.putNextEntry(new ZipEntry("pack.mcmeta"));
             zos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
