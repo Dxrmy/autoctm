@@ -114,6 +114,7 @@ public class AutoCTMScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        clearWidgets();
         int topY = 20;
         int rows = rowsVisible();
 
@@ -289,7 +290,7 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        tipBtn(rx + 244, cy + 12, 54, 18,
+        tipBtn(rx + 244, cy + 12, 80, 18,
                 "Reset",
                 "Clear all custom priority, style, and pair overrides for this block.",
                 b -> {
@@ -331,7 +332,7 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        tipBtn(rx + 254, cy + 44, 68, 18,
+        tipBtn(rx + 254, cy + 44, 70, 18,
                 "Reset Cam",
                 "Reset the 3D preview camera back to default isometric angle.",
                 b -> { previewYaw = 45.0; previewPitch = 35.26; refreshPreviewTexture(); });
@@ -390,7 +391,7 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        tipBtn(rx + 138, cy + 98, 120, 18,
+        tipBtn(rx + 138, cy + 98, 186, 18,
                 "Slabs/Stairs: " + (cfg.enableSlabsAndStairs ? "ON" : "OFF"),
                 "Allow full blocks to overlay onto matching slabs and stairs.",
                 b -> {
@@ -402,17 +403,32 @@ public class AutoCTMScreen extends Screen {
                 });
 
         double normDist = Math.max(0.0, Math.min(1.0, (cfg.overlayDistance - 0.4) / 1.6));
-        AbstractSliderButton distSlider = new AbstractSliderButton(rx, cy + 120, 258, 18,
-                Component.literal(String.format("Overlay Reach: %.2fx", cfg.overlayDistance)), normDist) {
+        AbstractSliderButton distSlider = new AbstractSliderButton(rx, cy + 120, 194, 18,
+                Component.literal(String.format("Reach: %.2fx", cfg.overlayDistance)), normDist) {
+            private long lastPreviewMs = 0L;
+
             @Override
             protected void updateMessage() {
-                setMessage(Component.literal(String.format("Overlay Reach: %.2fx", cfg.overlayDistance)));
+                setMessage(Component.literal(String.format("Reach: %.2fx", cfg.overlayDistance)));
             }
 
             @Override
             protected void applyValue() {
                 double raw = 0.4 + this.value * 1.6;
-                cfg.overlayDistance = Math.round(raw * 20.0) / 20.0;
+                double snapped = Math.round(raw * 20.0) / 20.0;
+                if (snapped != cfg.overlayDistance) {
+                    cfg.overlayDistance = snapped;
+                    long now = System.currentTimeMillis();
+                    if (now - lastPreviewMs > 120L) {
+                        lastPreviewMs = now;
+                        refreshPreviewTexture();
+                    }
+                }
+            }
+
+            @Override
+            public void onRelease(MouseButtonEvent event) {
+                super.onRelease(event);
                 cfg.save();
                 AutoCTMPackGenerator.clearCache();
                 refreshPreviewTexture();
@@ -421,7 +437,7 @@ public class AutoCTMScreen extends Screen {
         distSlider.setTooltip(Tooltip.create(Component.literal("Adjust how far overlays reach across adjacent blocks (0.40x to 2.00x).")));
         addRenderableWidget(distSlider);
 
-        tipBtn(rx + 262, cy + 76, 62, 18,
+        tipBtn(rx + 198, cy + 120, 62, 18,
                 currentPresetName(),
                 "1-click style preset: cycles Subtle (0.65x), Default (1.00x), and Overgrown (1.55x).",
                 b -> {
@@ -448,7 +464,7 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        tipBtn(rx + 262, cy + 120, 62, 18,
+        tipBtn(rx + 264, cy + 120, 60, 18,
                 "Export",
                 "Export the generated Continuity pack to .minecraft/resourcepacks/AutoCTM-Export.zip.",
                 b -> {
@@ -556,7 +572,7 @@ public class AutoCTMScreen extends Screen {
             int rightW = Math.max(326, this.width - rx - 14);
             drawPanel(gfx, rx - 4, listY - 2, rightW + 4, AutoCTMPreviewRenderer.HEIGHT + 6);
             int cy = listY + AutoCTMPreviewRenderer.HEIGHT + 10;
-            drawPanel(gfx, rx - 4, cy, rightW + 4, 142);
+            drawPanel(gfx, rx - 4, cy, rightW + 4, 146);
         }
     }
 
