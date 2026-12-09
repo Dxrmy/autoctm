@@ -512,19 +512,23 @@ public final class AutoCTMMaskLibrary {
         return out;
     }
 
-    // 5 tiles (0..4) for ctm_compact log end grain (2x2, 3x3, L-shapes)
+    // 5 tiles (0..4) for ctm_compact log end grain (2x2, 3x3, L-shapes) with perimeter-following growth rings
     public static NativeImage generateCompactLogEndTile(NativeImage src, int tileIdx) {
         int w = src.getWidth();
-        int rim = Math.max(2, (int) Math.round(2.0 * (w / 16.0)));
-        int coreMin = Math.min(w / 2 - 1, rim + Math.max(2, w / 8));
-        int coreMax = w - coreMin - 1;
+        double scale = w / 16.0;
+        int rim = Math.max(2, (int) Math.round(2.0 * scale));
+        // Sample pack's own sapwood (light) and heartwood ring (dark) colors
+        int lightSample = src.getPixel(Math.min(w - 1, (int) Math.round(3.0 * scale)), w / 2);
+        int darkSample = src.getPixel(Math.min(w - 1, (int) Math.round(5.0 * scale)), w / 2);
+        int midSample = src.getPixel(w / 2, w / 2);
+
         NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
         for (int y = 0; y < w; y++) {
+            double v = (y + 0.5) / scale;
             boolean onT = y < rim, onB = y >= w - rim;
-            int sy = Math.max(coreMin, Math.min(coreMax, y));
             for (int x = 0; x < w; x++) {
+                double u = (x + 0.5) / scale;
                 boolean onL = x < rim, onR = x >= w - rim;
-                int sx = Math.max(coreMin, Math.min(coreMax, x));
                 boolean keepBorder = switch (tileIdx) {
                     case 0 -> onL || onR || onT || onB;
                     case 2 -> onT || onB;
@@ -532,7 +536,26 @@ public final class AutoCTMMaskLibrary {
                     case 4 -> (onL || onR) && (onT || onB);
                     default -> false;
                 };
-                out.setPixel(x, y, keepBorder ? src.getPixel(x, y) : src.getPixel(sx, sy));
+                if (keepBorder) {
+                    out.setPixel(x, y, src.getPixel(x, y));
+                    continue;
+                }
+                double d = switch (tileIdx) {
+                    case 0 -> Math.min(Math.min(u, 16.0 - u), Math.min(v, 16.0 - v));
+                    case 2 -> Math.min(v, 16.0 - v);
+                    case 3 -> Math.min(u, 16.0 - u);
+                    case 4 -> Math.min(
+                            Math.min(Math.hypot(u, v), Math.hypot(16.0 - u, v)),
+                            Math.min(Math.hypot(u, 16.0 - v), Math.hypot(16.0 - u, 16.0 - v))
+                    );
+                    default -> 99.0;
+                };
+                if (tileIdx == 1 || d >= 8.0) {
+                    out.setPixel(x, y, midSample);
+                } else {
+                    int ringBand = (int) Math.floor((d - 2.0) / 1.5);
+                    out.setPixel(x, y, (ringBand % 2 == 0) ? lightSample : darkSample);
+                }
             }
         }
         return out;
