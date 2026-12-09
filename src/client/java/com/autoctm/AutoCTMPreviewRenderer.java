@@ -15,10 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Renders a 3+ block isometric Y/L multi-block build into a DynamicTexture
- * using the active resource pack's real NativeImages and AutoCTMMaskLibrary.
- */
+// renders the 3+ block isometric preview using the active pack's textures
 public final class AutoCTMPreviewRenderer {
     public static final Identifier PREVIEW_TEX_ID = Identifier.fromNamespaceAndPath("autoctm", "preview_iso");
     public static final int WIDTH = 180;
@@ -55,8 +52,8 @@ public final class AutoCTMPreviewRenderer {
                 return;
             }
 
-            // Build 3+ block Y/L formation:
-            // Raised (0,1,0)=A, (1,1,0)=B; Lower y=0: (0,0,0)=B/under, (1,0,0)=B, (0,0,1)=C, (1,0,1)=C, (2,0,0)=C, (0,0,2)=C
+            // 3+ block Y/L cluster:
+            // top layer (0,1,0)=A, (1,1,0)=B; bottom y=0: (0,0,0)=B/under, (1,0,0)=B, (0,0,1)=C, (1,0,1)=C, (2,0,0)=C, (0,0,2)=C
             Map<String, String> vox = new HashMap<>();
             vox.put("0,1,0", "A");
             vox.put("1,1,0", "B");
@@ -105,7 +102,7 @@ public final class AutoCTMPreviewRenderer {
                         String nPZ = vox.get(bx + "," + by + "," + (bz + 1));
                         String nPY = vox.get(bx + "," + (by + 1) + "," + bz);
 
-                        // Apply B->C first, then A->B/C so higher-priority A sits on top
+                        // B->C first, then A->B/C so A stays on top
                         if (kind.equals("C") && canBtoC) {
                             applyFaceOverlays(fTop, imgB, blkB, "B".equals(nNX), "B".equals(nPX), "B".equals(nNZ), "B".equals(nPZ));
                             if (!"top".equals(blkB.faces())) {
@@ -223,7 +220,17 @@ public final class AutoCTMPreviewRenderer {
     }
 
     private static NativeImage loadFirstSquare(ResourceManager rm, String texName, String blockId) {
-        Identifier id = Identifier.withDefaultNamespace("textures/block/" + texName + ".png");
+        String ns = "minecraft";
+        String path = texName;
+        int colon = texName.indexOf(':');
+        if (colon >= 0) {
+            ns = texName.substring(0, colon);
+            path = texName.substring(colon + 1);
+        }
+        String fullPath = path.startsWith("textures/") ? path + ".png"
+                : path.startsWith("block/") ? "textures/" + path + ".png"
+                : "textures/block/" + path + ".png";
+        Identifier id = Identifier.fromNamespaceAndPath(ns, fullPath);
         Optional<Resource> res = rm.getResource(id);
         if (res.isEmpty()) return null;
         try (InputStream is = res.get().open(); NativeImage raw = NativeImage.read(is)) {

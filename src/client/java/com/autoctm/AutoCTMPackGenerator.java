@@ -112,9 +112,26 @@ public final class AutoCTMPackGenerator {
         }
     }
 
+    private static Identifier resolveBlockTextureId(String texName, String suffix) {
+        String ns = "minecraft";
+        String path = texName;
+        int colon = texName.indexOf(':');
+        if (colon >= 0) {
+            ns = texName.substring(0, colon);
+            path = texName.substring(colon + 1);
+        }
+        if (path.startsWith("textures/")) {
+            return Identifier.fromNamespaceAndPath(ns, path + suffix + ".png");
+        }
+        if (path.startsWith("block/")) {
+            return Identifier.fromNamespaceAndPath(ns, "textures/" + path + suffix + ".png");
+        }
+        return Identifier.fromNamespaceAndPath(ns, "textures/block/" + path + suffix + ".png");
+    }
+
     private static LoadedAnimTexture loadTextureStrip(List<PackResources> packs, String texName, boolean allowAlpha, boolean keepAnim) {
-        Identifier exact = Identifier.withDefaultNamespace("textures/block/" + texName + ".png");
-        Identifier top = Identifier.withDefaultNamespace("textures/block/" + texName + "_top.png");
+        Identifier exact = resolveBlockTextureId(texName, "");
+        Identifier top = resolveBlockTextureId(texName, "_top");
 
         for (int i = packs.size() - 1; i >= 0; i--) {
             PackResources p = packs.get(i);
@@ -148,7 +165,7 @@ public final class AutoCTMPackGenerator {
                 }
                 byte[] mcmeta = null;
                 if (frames > 1) {
-                    Identifier mcId = Identifier.withDefaultNamespace(chosen.getPath() + ".mcmeta");
+                    Identifier mcId = Identifier.fromNamespaceAndPath(chosen.getNamespace(), chosen.getPath() + ".mcmeta");
                     IoSupplier<InputStream> mcSup = p.getResource(PackType.CLIENT_RESOURCES, mcId);
                     if (mcSup != null) {
                         try (InputStream mis = mcSup.get()) { mcmeta = mis.readAllBytes(); }
@@ -211,7 +228,7 @@ public final class AutoCTMPackGenerator {
                     }
                     if (validTargets.isEmpty()) continue;
 
-                    String folder = src.block().substring(src.block().indexOf(':') + 1).replace(':', '_').replace('=', '_');
+                    String folder = src.block().replace(':', '_').replace('=', '_');
                     String base = "assets/minecraft/optifine/ctm/universal/" + folder;
                     StringBuilder props = new StringBuilder();
                     props.append("matchBlocks=").append(String.join(" ", validTargets)).append('\n');
@@ -288,7 +305,7 @@ public final class AutoCTMPackGenerator {
                 for (AutoCTMRules.GlassRule gr : rules.glassBlocks) {
                     try (NativeImage gImg = loadSolidTexture(packs, gr.texture(), true)) {
                         if (gImg == null) continue;
-                        String folder = gr.block().substring(gr.block().indexOf(':') + 1);
+                        String folder = gr.block().replace(':', '_');
                         String gBase = "assets/minecraft/optifine/ctm/universal_glass/" + folder;
                         String layer = (gr.block().equals("minecraft:glass") || gr.block().equals("minecraft:glass_pane")) ? "cutout" : "translucent";
                         String gProps = "matchBlocks=" + gr.block() + "\nmethod=ctm_compact\ntiles=0-4\nconnect=block\nlayer=" + layer + "\n";
