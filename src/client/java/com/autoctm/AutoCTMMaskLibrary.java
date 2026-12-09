@@ -21,6 +21,16 @@ public final class AutoCTMMaskLibrary {
             {}, {}, {}, {}, {}, {}, {"TR"}, {}, {"TL"}
     };
 
+    public static int getArgb(NativeImage img, int x, int y) {
+        int abgr = img.getPixelRGBA(x, y);
+        return (abgr & 0xFF00FF00) | ((abgr & 0xFF) << 16) | ((abgr >> 16) & 0xFF);
+    }
+
+    public static void setArgb(NativeImage img, int x, int y, int argb) {
+        int abgr = (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
+        img.setPixelRGBA(x, y, abgr);
+    }
+
     private AutoCTMMaskLibrary() {}
 
     private static long seedFor(String name, int salt) {
@@ -83,7 +93,7 @@ public final class AutoCTMMaskLibrary {
         for (int y = 0; y < h; y++) {
             double sum = 0;
             for (int x = 0; x < w; x++) {
-                int argb = img.getPixel(x, y);
+                int argb = AutoCTMMaskLibrary.getArgb(img, x, y);
                 int r = (argb >> 16) & 0xFF;
                 int g = (argb >> 8) & 0xFF;
                 int b = argb & 0xFF;
@@ -208,7 +218,7 @@ public final class AutoCTMMaskLibrary {
                 boolean[] allowed = new boolean[w * w];
                 for (int i = 0; i < w * w; i++) {
                     int x = i % w, y = i / w;
-                    int argb = src.getPixel(x, y);
+                    int argb = AutoCTMMaskLibrary.getArgb(src, x, y);
                     boolean srcAlpha = ((argb >>> 24) & 0xFF) > 127;
                     float reach = 2.4f + 1.4f * nWave[i];
                     boolean spatial = dist[i] < reach || (isCornerOnly && dist[i] < 2.6f);
@@ -237,7 +247,7 @@ public final class AutoCTMMaskLibrary {
                 float[] nLow = smoothNoise(w, 6, seed);
                 float[] scores = new float[w * w];
                 for (int i = 0; i < w * w; i++) {
-                    int argb = src.getPixel(i % w, i / w);
+                    int argb = AutoCTMMaskLibrary.getArgb(src, i % w, i / w);
                     float r = ((argb >> 16) & 0xFF) / 255f;
                     float g = ((argb >> 8) & 0xFF) / 255f;
                     float b = (argb & 0xFF) / 255f;
@@ -435,15 +445,15 @@ public final class AutoCTMMaskLibrary {
         for (int y = 0; y < w; y++) {
             for (int x = 0; x < w; x++) {
                 int i = y * w + x;
-                int argb = src.getPixel(x, y);
+                int argb = AutoCTMMaskLibrary.getArgb(src, x, y);
                 if (!mask[i]) {
-                    out.setPixel(x, y, argb & 0x00FFFFFF);
+                    AutoCTMMaskLibrary.setArgb(out, x, y, argb & 0x00FFFFFF);
                 } else {
                     int solid = argb | 0xFF000000;
                     if (eroded != null && !eroded[i]) {
                         solid = darkenRgb(solid, 0.80);
                     }
-                    out.setPixel(x, y, solid);
+                    AutoCTMMaskLibrary.setArgb(out, x, y, solid);
                 }
             }
         }
@@ -465,7 +475,7 @@ public final class AutoCTMMaskLibrary {
                     if (e.equals("L")) d = Math.min(d, u);
                     if (e.equals("R")) d = Math.min(d, 16.0 - u);
                 }
-                int argb = sideImg.getPixel(x, y);
+                int argb = AutoCTMMaskLibrary.getArgb(sideImg, x, y);
                 boolean alpha = ((argb >>> 24) & 0xFF) > 127;
                 double reach = 1.6 + 2.4 * nWave[y * w + x];
                 mask[y * w + x] = d < reach && alpha;
@@ -476,13 +486,13 @@ public final class AutoCTMMaskLibrary {
         for (int y = 0; y < w; y++) {
             for (int x = 0; x < w; x++) {
                 int i = y * w + x;
-                int argb = sideImg.getPixel(x, y);
+                int argb = AutoCTMMaskLibrary.getArgb(sideImg, x, y);
                 if (!mask[i]) {
-                    out.setPixel(x, y, argb & 0x00FFFFFF);
+                    AutoCTMMaskLibrary.setArgb(out, x, y, argb & 0x00FFFFFF);
                 } else {
                     int solid = argb | 0xFF000000;
                     if (!eroded[i]) solid = darkenRgb(solid, 0.80);
-                    out.setPixel(x, y, solid);
+                    AutoCTMMaskLibrary.setArgb(out, x, y, solid);
                 }
             }
         }
@@ -507,7 +517,7 @@ public final class AutoCTMMaskLibrary {
                     case 4 -> (onL || onR) && (onT || onB);
                     default -> false;
                 };
-                out.setPixel(x, y, keepBorder ? src.getPixel(x, y) : src.getPixel(sx, sy));
+                AutoCTMMaskLibrary.setArgb(out, x, y, keepBorder ? AutoCTMMaskLibrary.getArgb(src, x, y) : AutoCTMMaskLibrary.getArgb(src, sx, sy));
             }
         }
         return out;
@@ -520,8 +530,8 @@ public final class AutoCTMMaskLibrary {
         int rim = Math.max(2, (int) Math.round(2.0 * scale));
         int coreMin = Math.min(w / 2 - 1, rim + Math.max(2, w / 8));
         int coreMax = w - coreMin - 1;
-        int lightSample = src.getPixel(Math.min(w - 1, (int) Math.round(3.0 * scale)), w / 2);
-        int darkSample = src.getPixel(Math.min(w - 1, (int) Math.round(5.0 * scale)), w / 2);
+        int lightSample = AutoCTMMaskLibrary.getArgb(src, Math.min(w - 1, (int) Math.round(3.0 * scale)), w / 2);
+        int darkSample = AutoCTMMaskLibrary.getArgb(src, Math.min(w - 1, (int) Math.round(5.0 * scale)), w / 2);
 
         NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
         for (int y = 0; y < w; y++) {
@@ -540,7 +550,7 @@ public final class AutoCTMMaskLibrary {
                     default -> false;
                 };
                 if (keepBorder) {
-                    out.setPixel(x, y, src.getPixel(x, y));
+                    AutoCTMMaskLibrary.setArgb(out, x, y, AutoCTMMaskLibrary.getArgb(src, x, y));
                     continue;
                 }
                 double d = switch (tileIdx) {
@@ -553,13 +563,13 @@ public final class AutoCTMMaskLibrary {
                     );
                     default -> 99.0;
                 };
-                int grainPx = src.getPixel(sx, sy);
+                int grainPx = AutoCTMMaskLibrary.getArgb(src, sx, sy);
                 if (tileIdx == 1 || d >= 16.0) {
-                    out.setPixel(x, y, grainPx);
+                    AutoCTMMaskLibrary.setArgb(out, x, y, grainPx);
                 } else {
                     int ringBand = (int) Math.floor((d - 2.0) / 1.25);
                     int ringColor = (ringBand % 2 == 0) ? lightSample : darkSample;
-                    out.setPixel(x, y, blendRgb(grainPx, ringColor, 0.70));
+                    AutoCTMMaskLibrary.setArgb(out, x, y, blendRgb(grainPx, ringColor, 0.70));
                 }
             }
         }
@@ -579,7 +589,7 @@ public final class AutoCTMMaskLibrary {
         double scale = w / 16.0;
         String[] edges = TILE_EDGES[tileIdx];
         String[] corners = TILE_CORNERS[tileIdx];
-        int centerArgb = src.getPixel(w / 2, w / 2);
+        int centerArgb = AutoCTMMaskLibrary.getArgb(src, w / 2, w / 2);
         int baseA = (centerArgb >>> 24) & 0xFF;
         if (baseA < 20) baseA = 110;
         int rgb = centerArgb & 0x00FFFFFF;
@@ -608,7 +618,7 @@ public final class AutoCTMMaskLibrary {
                 }
                 double t = Math.max(0.0, 1.0 - d / 5.0);
                 int a = (int) Math.round(baseA * 0.55 * t);
-                out.setPixel(x, y, (a << 24) | rgb);
+                AutoCTMMaskLibrary.setArgb(out, x, y, (a << 24) | rgb);
             }
         }
         return out;

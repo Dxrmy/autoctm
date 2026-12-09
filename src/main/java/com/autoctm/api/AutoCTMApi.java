@@ -1,7 +1,7 @@
 package com.autoctm.api;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public final class AutoCTMApi {
         registerBlock(BuiltInRegistries.BLOCK.getKey(block), config);
     }
 
-    public static void registerBlock(Identifier blockId, Consumer<BlockRuleBuilder> config) {
+    public static void registerBlock(ResourceLocation blockId, Consumer<BlockRuleBuilder> config) {
         BlockRuleBuilder builder = new BlockRuleBuilder(blockId.toString(), false);
         config.accept(builder);
         RegisteredBlock built = builder.build();
@@ -64,7 +64,7 @@ public final class AutoCTMApi {
         overrideBlock(BuiltInRegistries.BLOCK.getKey(block), config);
     }
 
-    public static void overrideBlock(Identifier blockId, Consumer<BlockRuleBuilder> config) {
+    public static void overrideBlock(ResourceLocation blockId, Consumer<BlockRuleBuilder> config) {
         BlockRuleBuilder builder = new BlockRuleBuilder(blockId.toString(), true);
         config.accept(builder);
         RegisteredBlock built = builder.build();
@@ -75,7 +75,7 @@ public final class AutoCTMApi {
         registerGlass(BuiltInRegistries.BLOCK.getKey(block), texture);
     }
 
-    public static void registerGlass(Identifier blockId, String texture) {
+    public static void registerGlass(ResourceLocation blockId, String texture) {
         GLASS_ENTRIES.add(new RegisteredGlass(blockId.toString(), texture));
     }
 
@@ -89,7 +89,7 @@ public final class AutoCTMApi {
         excludeBlock(BuiltInRegistries.BLOCK.getKey(block));
     }
 
-    public static void excludeBlock(Identifier blockId) {
+    public static void excludeBlock(ResourceLocation blockId) {
         EXCLUDED_BLOCKS.add(blockId.toString());
     }
 
@@ -118,7 +118,7 @@ public final class AutoCTMApi {
             AutoCTMApi.registerBlock(block, config);
         }
 
-        public void registerBlock(Identifier blockId, Consumer<BlockRuleBuilder> config) {
+        public void registerBlock(ResourceLocation blockId, Consumer<BlockRuleBuilder> config) {
             AutoCTMApi.registerBlock(blockId, config);
         }
 
@@ -126,7 +126,7 @@ public final class AutoCTMApi {
             AutoCTMApi.overrideBlock(block, config);
         }
 
-        public void overrideBlock(Identifier blockId, Consumer<BlockRuleBuilder> config) {
+        public void overrideBlock(ResourceLocation blockId, Consumer<BlockRuleBuilder> config) {
             AutoCTMApi.overrideBlock(blockId, config);
         }
 
@@ -134,7 +134,7 @@ public final class AutoCTMApi {
             AutoCTMApi.registerGlass(block, texture);
         }
 
-        public void registerGlass(Identifier blockId, String texture) {
+        public void registerGlass(ResourceLocation blockId, String texture) {
             AutoCTMApi.registerGlass(blockId, texture);
         }
 
@@ -146,7 +146,7 @@ public final class AutoCTMApi {
             AutoCTMApi.excludeBlock(block);
         }
 
-        public void excludeBlock(Identifier blockId) {
+        public void excludeBlock(ResourceLocation blockId) {
             AutoCTMApi.excludeBlock(blockId);
         }
     }

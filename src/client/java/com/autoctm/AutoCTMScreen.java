@@ -1,12 +1,11 @@
 package com.autoctm;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -375,38 +374,38 @@ public class AutoCTMScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!showPacksTab && rules != null && !displayBlocks.isEmpty()) {
             int listW = Math.min(196, this.width / 2 - 20);
             int rx = 14 + listW + 16;
             int py = 48;
-            if (event.x() >= rx && event.x() <= rx + AutoCTMPreviewRenderer.WIDTH
-                    && event.y() >= py && event.y() <= py + AutoCTMPreviewRenderer.HEIGHT) {
+            if (mouseX >= rx && mouseX <= rx + AutoCTMPreviewRenderer.WIDTH
+                    && mouseY >= py && mouseY <= py + AutoCTMPreviewRenderer.HEIGHT) {
                 draggingPreview = true;
                 return true;
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (draggingPreview) {
             previewYaw = (previewYaw - dragX * 0.8) % 360.0;
             previewPitch = Math.max(-85.0, Math.min(85.0, previewPitch + dragY * 0.8));
             refreshPreviewTexture();
             return true;
         }
-        return super.mouseDragged(event, dragX, dragY);
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (draggingPreview) {
             draggingPreview = false;
             return true;
         }
-        return super.mouseReleased(event);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -435,12 +434,12 @@ public class AutoCTMScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(parent);
+            this.minecraft.setScreen(parent);
         }
     }
 
-    private void drawPanel(GuiGraphicsExtractor gfx, int x, int y, int w, int h) {
-        extractMenuBackground(gfx, x, y, w, h);
+    private void drawPanel(GuiGraphics gfx, int x, int y, int w, int h) {
+        renderMenuBackground(gfx, x, y, w, h);
         gfx.fill(x, y, x + w, y + h, 0x66000000);
         gfx.fill(x, y, x + w, y + 1, 0xFF5A5A5A);
         gfx.fill(x, y + h - 1, x + w, y + h, 0xFF3A3A3A);
@@ -449,8 +448,8 @@ public class AutoCTMScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
-        super.extractBackground(gfx, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics gfx, int mouseX, int mouseY, float delta) {
+        super.renderBackground(gfx, mouseX, mouseY, delta);
         int rows = rowsVisible();
         int listX = 14;
         int listY = 48;
@@ -469,17 +468,17 @@ public class AutoCTMScreen extends Screen {
             int rightW = Math.max(326, this.width - rx - 14);
             drawPanel(gfx, rx - 4, listY - 2, rightW + 4, AutoCTMPreviewRenderer.HEIGHT + 6);
             int cy = listY + AutoCTMPreviewRenderer.HEIGHT + 10;
-            drawPanel(gfx, rx - 4, cy, rightW + 4, 126);
+            drawPanel(gfx, rx - 4, cy, rightW + 4, 148);
         }
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(gfx, mouseX, mouseY, delta);
-        gfx.centeredText(this.font, this.title, this.width / 2, 6, 0xFFFFFFFF);
+    public void render(GuiGraphics gfx, int mouseX, int mouseY, float delta) {
+        super.render(gfx, mouseX, mouseY, delta);
+        gfx.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFFFF);
         if (AutoCTMPackGenerator.getLastMaxResolution() > 64) {
             String warn = "heads up: " + AutoCTMPackGenerator.getLastMaxResolution() + "x textures detected, 64x or lower works best";
-            gfx.centeredText(this.font, Component.literal(warn), this.width / 2, this.height - 13, 0xFFFFB84D);
+            gfx.drawCenteredString(this.font, Component.literal(warn), this.width / 2, this.height - 13, 0xFFFFB84D);
         }
 
         int rows = rowsVisible();
@@ -489,7 +488,7 @@ public class AutoCTMScreen extends Screen {
             int total = AutoCTMPackGenerator.getLastSeenPackIds().size();
             int pages = Math.max(1, (total + rows - 1) / rows);
             int curPage = Math.min(pages, (packScroll / rows) + 1);
-            gfx.text(this.font, "Page " + curPage + "/" + pages, 134, navY, 0xFFCCCCCC);
+            gfx.drawString(this.font, "Page " + curPage + "/" + pages, 134, navY, 0xFFCCCCCC);
             return;
         }
 
@@ -497,7 +496,7 @@ public class AutoCTMScreen extends Screen {
             int total = displayBlocks.size();
             int pages = Math.max(1, (total + rows - 1) / rows);
             int curPage = Math.min(pages, (scrollOffset / rows) + 1);
-            gfx.text(this.font, "Page " + curPage + "/" + pages, 128, navY, 0xFFCCCCCC);
+            gfx.drawString(this.font, "Page " + curPage + "/" + pages, 128, navY, 0xFFCCCCCC);
 
             int listW = Math.min(196, this.width / 2 - 20);
             int rx = 14 + listW + 16;
@@ -505,25 +504,26 @@ public class AutoCTMScreen extends Screen {
 
             gfx.blit(
                     AutoCTMPreviewRenderer.PREVIEW_TEX_ID,
-                    rx, 49, rx + AutoCTMPreviewRenderer.WIDTH, 49 + AutoCTMPreviewRenderer.HEIGHT,
-                    0.0f, 1.0f, 0.0f, 1.0f
+                    rx, 49, 0.0f, 0.0f,
+                    AutoCTMPreviewRenderer.WIDTH, AutoCTMPreviewRenderer.HEIGHT,
+                    AutoCTMPreviewRenderer.WIDTH, AutoCTMPreviewRenderer.HEIGHT
             );
-            gfx.text(this.font, "Drag 3D preview to rotate", rx + 4, 49 + AutoCTMPreviewRenderer.HEIGHT - 11, 0xFF8892A4);
+            gfx.drawString(this.font, "Drag 3D preview to rotate", rx + 4, 49 + AutoCTMPreviewRenderer.HEIGHT - 11, 0xFF8892A4);
 
             int tx = rx + AutoCTMPreviewRenderer.WIDTH + 10;
             if (tx + 90 < this.width) {
-                gfx.text(this.font, "Source (A): " + trio[0].block().replace("minecraft:", ""), tx, 54, 0xFF9EE09E);
-                gfx.text(this.font, "Target (B): " + trio[1].block().replace("minecraft:", ""), tx, 68, 0xFF8CE0FF);
-                gfx.text(this.font, "Target (C): " + trio[2].block().replace("minecraft:", ""), tx, 82, 0xFFFFD580);
-                gfx.text(this.font, "Pattern: " + trio[0].archetype(), tx, 102, 0xFFB5BCCB);
-                gfx.text(this.font, "Priority: " + trio[0].priority(), tx, 116, 0xFFB5BCCB);
-                gfx.text(this.font, "Faces: " + (trio[0].faces() == null ? "all" : trio[0].faces()), tx, 130, 0xFFB5BCCB);
+                gfx.drawString(this.font, "Source (A): " + trio[0].block().replace("minecraft:", ""), tx, 54, 0xFF9EE09E);
+                gfx.drawString(this.font, "Target (B): " + trio[1].block().replace("minecraft:", ""), tx, 68, 0xFF8CE0FF);
+                gfx.drawString(this.font, "Target (C): " + trio[2].block().replace("minecraft:", ""), tx, 82, 0xFFFFD580);
+                gfx.drawString(this.font, "Pattern: " + trio[0].archetype(), tx, 102, 0xFFB5BCCB);
+                gfx.drawString(this.font, "Priority: " + trio[0].priority(), tx, 116, 0xFFB5BCCB);
+                gfx.drawString(this.font, "Faces: " + (trio[0].faces() == null ? "all" : trio[0].faces()), tx, 130, 0xFFB5BCCB);
             }
 
             int cy = 48 + AutoCTMPreviewRenderer.HEIGHT + 14;
-            gfx.text(this.font, "Selected Block", rx, cy + 2, 0xFFD0D7E2);
-            gfx.text(this.font, "Preview & Pair", rx, cy + 34, 0xFFD0D7E2);
-            gfx.text(this.font, "Overlay Styles", rx, cy + 66, 0xFFD0D7E2);
+            gfx.drawString(this.font, "Selected Block", rx, cy + 2, 0xFFD0D7E2);
+            gfx.drawString(this.font, "Preview & Pair", rx, cy + 34, 0xFFD0D7E2);
+            gfx.drawString(this.font, "Overlay Styles", rx, cy + 66, 0xFFD0D7E2);
         }
     }
 }

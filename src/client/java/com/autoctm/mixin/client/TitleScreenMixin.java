@@ -2,7 +2,7 @@ package com.autoctm.mixin.client;
 
 import com.autoctm.AutoCTMPackGenerator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,8 +16,8 @@ public class TitleScreenMixin {
         AutoCTMPackGenerator.ensureBackgroundBuild();
     }
 
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void autoctm$renderStatusOverlay(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    @Inject(method = "render", at = @At("TAIL"))
+    private void autoctm$renderStatusOverlay(GuiGraphics gfx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (!AutoCTMPackGenerator.isGenerating()) return;
         Minecraft mc = Minecraft.getInstance();
         int sw = mc.getWindow().getGuiScaledWidth();
@@ -30,6 +30,6 @@ public class TitleScreenMixin {
         int fillW = Math.max(2, Math.round(barW * AutoCTMPackGenerator.getProgress()));
         gfx.fill(x0, y0 + 13, x0 + barW, y0 + 18, 0xFF222832);
         gfx.fill(x0, y0 + 13, x0 + fillW, y0 + 18, 0xFF55D684);
-        gfx.centeredText(mc.font, AutoCTMPackGenerator.getStatusText(), sw / 2, y0 + 2, 0xFFE6EDF3);
+        gfx.drawCenteredString(mc.font, AutoCTMPackGenerator.getStatusText(), sw / 2, y0 + 2, 0xFFE6EDF3);
     }
 }

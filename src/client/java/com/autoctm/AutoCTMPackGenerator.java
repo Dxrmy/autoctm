@@ -3,7 +3,7 @@ package com.autoctm;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -147,7 +147,7 @@ public final class AutoCTMPackGenerator {
                     PackSource.BUILT_IN,
                     Optional.empty()
             );
-            return (PackResources) new FilePackResources.FileResourcesSupplier(zipPath).openMetadata(info);
+            return (PackResources) new FilePackResources.FileResourcesSupplier(zipPath).openPrimary(info);
         } catch (Exception e) {
             AutoCTMClient.LOGGER.error("Failed to generate AutoCTM virtual resource pack", e);
             return null;
@@ -171,7 +171,7 @@ public final class AutoCTMPackGenerator {
         }
     }
 
-    private static Identifier resolveBlockTextureId(String texName, String suffix) {
+    private static ResourceLocation resolveBlockTextureId(String texName, String suffix) {
         String ns = "minecraft";
         String path = texName;
         int colon = texName.indexOf(':');
@@ -180,21 +180,21 @@ public final class AutoCTMPackGenerator {
             path = texName.substring(colon + 1);
         }
         if (path.startsWith("textures/")) {
-            return Identifier.fromNamespaceAndPath(ns, path + suffix + ".png");
+            return ResourceLocation.fromNamespaceAndPath(ns, path + suffix + ".png");
         }
         if (path.startsWith("block/")) {
-            return Identifier.fromNamespaceAndPath(ns, "textures/" + path + suffix + ".png");
+            return ResourceLocation.fromNamespaceAndPath(ns, "textures/" + path + suffix + ".png");
         }
-        return Identifier.fromNamespaceAndPath(ns, "textures/block/" + path + suffix + ".png");
+        return ResourceLocation.fromNamespaceAndPath(ns, "textures/block/" + path + suffix + ".png");
     }
 
     private static LoadedAnimTexture loadTextureStrip(List<PackResources> packs, String texName, boolean allowAlpha, boolean keepAnim) {
-        Identifier exact = resolveBlockTextureId(texName, "");
-        Identifier top = resolveBlockTextureId(texName, "_top");
+        ResourceLocation exact = resolveBlockTextureId(texName, "");
+        ResourceLocation top = resolveBlockTextureId(texName, "_top");
 
         for (int i = packs.size() - 1; i >= 0; i--) {
             PackResources p = packs.get(i);
-            Identifier chosen = exact;
+            ResourceLocation chosen = exact;
             IoSupplier<InputStream> sup = p.getResource(PackType.CLIENT_RESOURCES, exact);
             if (sup == null && !texName.endsWith("_top")) {
                 chosen = top;
@@ -210,12 +210,12 @@ public final class AutoCTMPackGenerator {
                 NativeImage img = new NativeImage(NativeImage.Format.RGBA, w, outH, false);
                 for (int y = 0; y < outH; y++)
                     for (int x = 0; x < w; x++)
-                        img.setPixel(x, y, raw.getPixel(x, y));
+                        AutoCTMMaskLibrary.setArgb(img, x, y, AutoCTMMaskLibrary.getArgb(raw, x, y));
 
                 if (!allowAlpha) {
                     for (int y = 0; y < outH; y++) {
                         for (int x = 0; x < w; x++) {
-                            if (((img.getPixel(x, y) >>> 24) & 0xFF) < 255) {
+                            if (((AutoCTMMaskLibrary.getArgb(img, x, y) >>> 24) & 0xFF) < 255) {
                                 img.close();
                                 return null;
                             }
@@ -224,7 +224,7 @@ public final class AutoCTMPackGenerator {
                 }
                 byte[] mcmeta = null;
                 if (frames > 1) {
-                    Identifier mcId = Identifier.fromNamespaceAndPath(chosen.getNamespace(), chosen.getPath() + ".mcmeta");
+                    ResourceLocation mcId = ResourceLocation.fromNamespaceAndPath(chosen.getNamespace(), chosen.getPath() + ".mcmeta");
                     IoSupplier<InputStream> mcSup = p.getResource(PackType.CLIENT_RESOURCES, mcId);
                     if (mcSup != null) {
                         try (InputStream mis = mcSup.get()) { mcmeta = mis.readAllBytes(); }
@@ -243,7 +243,7 @@ public final class AutoCTMPackGenerator {
         int yOff = frameIdx * w;
         for (int y = 0; y < w; y++)
             for (int x = 0; x < w; x++)
-                f.setPixel(x, y, strip.getPixel(x, yOff + y));
+                AutoCTMMaskLibrary.setArgb(f, x, y, AutoCTMMaskLibrary.getArgb(strip, x, yOff + y));
         return f;
     }
 
@@ -268,7 +268,7 @@ public final class AutoCTMPackGenerator {
         int highResCount = 0;
 
         try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmpZip))) {
-            String mcmeta = "{\"pack\":{\"pack_format\":97,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
+            String mcmeta = "{\"pack\":{\"pack_format\":34,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
             zos.putNextEntry(new ZipEntry("pack.mcmeta"));
             zos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
@@ -326,7 +326,7 @@ public final class AutoCTMPackGenerator {
                                     int yOff = f * w;
                                     for (int y = 0; y < w; y++)
                                         for (int x = 0; x < w; x++)
-                                            outStrip.setPixel(x, yOff + y, tile.getPixel(x, y));
+                                            AutoCTMMaskLibrary.setArgb(outStrip, x, yOff + y, AutoCTMMaskLibrary.getArgb(tile, x, y));
                                 }
                             }
                             writeImageEntry(zos, base + "/" + i + ".png", outStrip, tmpPng);

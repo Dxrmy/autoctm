@@ -1,7 +1,7 @@
 package com.autoctm.api;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
@@ -39,6 +39,6 @@ public final class AutoCTMTags {
     public static final TagKey<Block> EXCLUDED = blockTag("excluded");
 
     private static TagKey<Block> blockTag(String path) {
-        return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("autoctm", path));
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("autoctm", path));
     }
 }

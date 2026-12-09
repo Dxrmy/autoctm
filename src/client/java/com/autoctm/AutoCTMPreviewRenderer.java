@@ -3,7 +3,7 @@ package com.autoctm;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -17,7 +17,7 @@ import java.util.Optional;
 
 // renders the 3+ block isometric preview using the active pack's textures
 public final class AutoCTMPreviewRenderer {
-    public static final Identifier PREVIEW_TEX_ID = Identifier.fromNamespaceAndPath("autoctm", "preview_iso");
+    public static final ResourceLocation PREVIEW_TEX_ID = ResourceLocation.fromNamespaceAndPath("autoctm", "preview_iso");
     public static final int WIDTH = 180;
     public static final int HEIGHT = 148;
 
@@ -51,7 +51,7 @@ public final class AutoCTMPreviewRenderer {
         NativeImage canvas = new NativeImage(NativeImage.Format.RGBA, WIDTH, HEIGHT, false);
         for (int y = 0; y < HEIGHT; y++)
             for (int x = 0; x < WIDTH; x++)
-                canvas.setPixel(x, y, 0xFF181A20);
+                AutoCTMMaskLibrary.setArgb(canvas, x, y, 0xFF181A20);
 
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
         try (NativeImage imgA = loadFirstSquare(rm, blkA.texture(), blkA.block());
@@ -230,9 +230,9 @@ public final class AutoCTMPreviewRenderer {
             int sy = Math.min(ow - 1, y * ow / dw);
             for (int x = 0; x < dw; x++) {
                 int sx = Math.min(ow - 1, x * ow / dw);
-                int p = ov.getPixel(sx, sy);
+                int p = AutoCTMMaskLibrary.getArgb(ov, sx, sy);
                 if (((p >>> 24) & 0xFF) > 127) {
-                    dst.setPixel(x, y, p | 0xFF000000);
+                    AutoCTMMaskLibrary.setArgb(dst, x, y, p | 0xFF000000);
                 }
             }
         }
@@ -262,11 +262,11 @@ public final class AutoCTMPreviewRenderer {
                 if (u >= 0 && u < 1 && v >= 0 && v < 1) {
                     int sx = Math.min(sw - 1, (int) (u * sw));
                     int sy = Math.min(sw - 1, (int) (v * sw));
-                    int argb = src.getPixel(sx, sy);
+                    int argb = AutoCTMMaskLibrary.getArgb(src, sx, sy);
                     int rC = (int) (((argb >> 16) & 0xFF) * shade);
                     int gC = (int) (((argb >> 8) & 0xFF) * shade);
                     int bC = (int) ((argb & 0xFF) * shade);
-                    dst.setPixel(x, y, 0xFF000000 | (rC << 16) | (gC << 8) | bC);
+                    AutoCTMMaskLibrary.setArgb(dst, x, y, 0xFF000000 | (rC << 16) | (gC << 8) | bC);
                 }
             }
         }
@@ -290,7 +290,7 @@ public final class AutoCTMPreviewRenderer {
         String fullPath = path.startsWith("textures/") ? path + ".png"
                 : path.startsWith("block/") ? "textures/" + path + ".png"
                 : "textures/block/" + path + ".png";
-        Identifier id = Identifier.fromNamespaceAndPath(ns, fullPath);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, fullPath);
         Optional<Resource> res = rm.getResource(id);
         if (res.isEmpty()) return null;
         try (InputStream is = res.get().open(); NativeImage raw = NativeImage.read(is)) {
@@ -298,14 +298,14 @@ public final class AutoCTMPreviewRenderer {
             NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
             for (int y = 0; y < w; y++)
                 for (int x = 0; x < w; x++) {
-                    int p = raw.getPixel(x, y);
+                    int p = AutoCTMMaskLibrary.getArgb(raw, x, y);
                     if (blockId.equals("minecraft:grass_block")) {
                         int r = (int) (((p >> 16) & 0xFF) * 0.57);
                         int g = (int) (((p >> 8) & 0xFF) * 0.74);
                         int b = (int) ((p & 0xFF) * 0.35);
                         p = (p & 0xFF000000) | (r << 16) | (g << 8) | b;
                     }
-                    out.setPixel(x, y, p);
+                    AutoCTMMaskLibrary.setArgb(out, x, y, p);
                 }
             return out;
         } catch (Exception e) {
@@ -330,7 +330,7 @@ public final class AutoCTMPreviewRenderer {
         if (previewTex != null) {
             previewTex.close();
         }
-        previewTex = new DynamicTexture(() -> "autoctm_preview", img);
+        previewTex = new DynamicTexture(img);
         previewTex.upload();
         Minecraft.getInstance().getTextureManager().register(PREVIEW_TEX_ID, previewTex);
     }
