@@ -48,12 +48,31 @@ public final class AutoCTMPreviewRenderer {
             double yawDeg,
             double pitchDeg
     ) {
-        NativeImage canvas = new NativeImage(NativeImage.Format.RGBA, WIDTH, HEIGHT, false);
-        for (int y = 0; y < HEIGHT; y++)
-            for (int x = 0; x < WIDTH; x++)
-                canvas.setPixel(x, y, 0xFF181A20);
-
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
+        NativeImage canvas = new NativeImage(NativeImage.Format.RGBA, WIDTH, HEIGHT, false);
+        try (NativeImage bgTile = loadFirstSquare(rm, "deepslate_bricks", "")) {
+            int tileSize = 32;
+            int bgW = bgTile != null ? bgTile.getWidth() : 0;
+            for (int y = 0; y < HEIGHT; y++) {
+                double ny = (y / (double) HEIGHT - 0.5) * 2.0;
+                for (int x = 0; x < WIDTH; x++) {
+                    double nx = (x / (double) WIDTH - 0.5) * 2.0;
+                    double vig = Math.max(0.45, Math.min(1.0, 1.0 - 0.35 * (nx * nx + ny * ny)));
+                    if (bgTile != null && bgW > 0) {
+                        int sx = ((x % tileSize) * bgW) / tileSize;
+                        int sy = ((y % tileSize) * bgW) / tileSize;
+                        int argb = bgTile.getPixel(sx, sy);
+                        double mul = 0.26 * vig;
+                        int r = Math.min(255, (int) (((argb >> 16) & 0xFF) * mul));
+                        int g = Math.min(255, (int) (((argb >> 8) & 0xFF) * mul));
+                        int b = Math.min(255, (int) ((argb & 0xFF) * mul));
+                        canvas.setPixel(x, y, 0xFF000000 | (r << 16) | (g << 8) | b);
+                    } else {
+                        canvas.setPixel(x, y, 0xFF181A20);
+                    }
+                }
+            }
+        }
         try (NativeImage imgA = loadFirstSquare(rm, blkA.texture(), blkA.block());
              NativeImage imgASide = loadSide(rm, blkA);
              NativeImage imgB = loadFirstSquare(rm, blkB.texture(), blkB.block());
