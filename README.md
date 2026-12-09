@@ -7,7 +7,7 @@
 </div>
 
 <div align="center">
-  <img width="100%" src="docs/gifs/comparison_4packs.gif" alt="AutoCTM 5-Panel Live Showcase">
+  <img width="100%" src="docs/gifs/comparison_4packs.gif" alt="AutoCTM 8-Panel Live Showcase">
 </div>
 
 <div align="center">
@@ -41,9 +41,9 @@
     <b>Organic Overgrowth &amp; Drifts</b>: grass, snowy grass, moss, pale moss, snow, mycelium, podzol, nylium, and copper oxidation stages.<br>
     <b>Creeping Veins</b>: sculk tendrils and glowing magma veins.<br>
     <b>Clustered Ground &amp; Powder</b>: dirt, mud, muddy roots, sand, suspicious sand/gravel, clay, terracotta, and concrete powder.<br>
-    <b>Wool Rugs &amp; Smart Architecture</b>: wool rug fringes over wood planks, brick/tile/stone seams, staggered planks, plus slab &amp; stair targets.<br>
+    <b>Wool Rugs, Logs &amp; Smart Architecture</b>: wool rug fringes over wood planks, connected log end-grain (2x2 &amp; L-shapes) + stripped log bark, brick/tile/stone seams, staggered planks, plus slab &amp; stair targets.<br>
     <b>Connected Glass</b>: seamless glass blocks &amp; panes with optional color harmony and cross-color gradients.<br>
-    <b>In-Game Mod Menu</b>: live 3+ block isometric previewer, per-block priority, style toggles (`rug_fringe`, `wool_weave`, `powder_scatter`, etc.), regen, and pack exclusions.
+    <b>In-Game Mod Menu</b>: drag-to-rotate 3D previewer with hover tooltips, per-block enable/priority/target overrides, style toggles (<code>rug_fringe</code>, <code>wool_weave</code>, <code>powder_scatter</code>, etc.), async main-menu generation bar (or <code>Before Menu</code> boot toggle), regen, and pack exclusions.
   </p>
 </div>
 
@@ -68,18 +68,19 @@
 <summary><strong>Developer API &amp; Block Tags</strong></summary>
 
 - **Zero-dependency block tags (`AutoCTMTags`):** add your mod's blocks to `data/autoctm/tags/block/*.json`:
-  - Families: `autoctm:terrain`, `autoctm:bricks`, `autoctm:planks`, `autoctm:connected_glass`
-  - Archetypes: `autoctm:archetypes/grass`, `sand`, `stone`, `dirt`, `organic`, `brick`, `planks`
+  - Families &amp; Categories: `autoctm:terrain`, `autoctm:bricks`, `autoctm:planks`, `autoctm:wool`, `autoctm:copper`, `autoctm:logs`, `autoctm:stripped_logs`, `autoctm:terracotta`, `autoctm:concrete_powder`, `autoctm:slabs`, `autoctm:stairs`, `autoctm:connected_glass`
+  - Archetypes: `autoctm:archetypes/grass`, `sand`, `stone`, `dirt`, `organic`, `brick`, `planks`, `rug_fringe`, `powder_scatter`
   - Exclusions: `autoctm:excluded`
-- **Java API (`AutoCTMApi` / `AutoCTMPlugin`):** register custom blocks, connected glass, family overlays, or per-block overrides (`.priority(...)`, `.allowedTargets(...)`, `.canOverlayFamilies(...)`, `.faces(...)`, `.tintBlock(...)`) via `AutoCTMApi` or the `"autoctm"` entrypoint in `fabric.mod.json`.
+- **Java API (`AutoCTMApi` / `AutoCTMPlugin`):** register custom blocks, connected glass, family overlays, or per-block overrides (`.enabled(...)`, `.priority(...)`, `.allowedTargets(...)`, `.disabledTargets(...)`, `.canOverlayFamilies(...)`, `.faces(...)`, `.tintBlock(...)`, `.tintIndex(...)`, `.allowAlpha(...)`, `.sideLipTexture(...)`) via `AutoCTMApi` or the `"autoctm"` entrypoint in `fabric.mod.json`.
 
 </details>
 
 <details>
 <summary><strong>Technical Details &amp; Building from Source</strong></summary>
 
-- `MultiPackResourceManagerMixin` hooks client resource reloads before Continuity scans `assets/*/optifine/ctm/`.
-- `AutoCTMPackGenerator` samples `assets/minecraft/textures/block/*.png` from active `PackResources`, preserves animated strips + `.png.mcmeta`, runs `AutoCTMMaskLibrary` on `NativeImage`, caches the ZIP under `config/autoctm-cache/` by SHA-256, and mounts it as a virtual `FilePackResources`.
+- `MultiPackResourceManagerMixin` hooks client resource reloads and mounts the generated pack before Continuity scans `assets/*/optifine/ctm/`.
+- By default (`Boot: Main Menu`), `AutoCTMPackGenerator` builds missing/stale caches asynchronously after the title screen opens (showing a small status bar) and triggers a resource reload when done, or you can toggle `Boot: Before Menu` in the config screen.
+- Samples `assets/minecraft/textures/block/*.png` from active `PackResources`, preserves animated strips + `.png.mcmeta`, runs `AutoCTMMaskLibrary` on `NativeImage`, caches the ZIP under `config/autoctm-cache/` by SHA-256, and mounts it as a virtual `FilePackResources`.
 - Build: `.\gradlew.bat build` → `build/libs/autoctm-1.0.0.jar`
 
 </details>
