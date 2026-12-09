@@ -1,44 +1,39 @@
 plugins {
-    id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+    id "net.neoforged.moddev.legacyforge" version "2.0.78"
 }
 
-version = project.mod_version
-group = project.mod_group
+version = "1.0.0+forge-1.20.1"
+group = "com.autoctm"
 
 base {
-    archivesName = project.mod_id
+    archivesName = "autoctm"
 }
 
-loom {
-    splitEnvironmentSourceSets()
+legacyForge {
+    version = "1.20.1-47.3.0"
     mods {
-        "autoctm" {
+        autoctm {
             sourceSet sourceSets.main
-            sourceSet sourceSets.client
         }
     }
 }
 
-repositories {
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
-    }
-}
-
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    modImplementation "maven.modrinth:modmenu:${project.modmenu_version}"
+    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 }
 
-processResources {
-    inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
-        expand "version": version
+sourceSets {
+    main {
+        java {
+            srcDir "src/client/java"
+            exclude "com/autoctm/AutoCTMModMenu.java"
+        }
     }
+}
+
+mixin {
+    add sourceSets.main, "autoctm.refmap.json"
+    config "autoctm.mixins.json"
 }
 
 tasks.withType(JavaCompile).configureEach {

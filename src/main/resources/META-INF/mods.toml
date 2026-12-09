@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "autoctm"
+version = "1.0.0+forge-1.20.1"
+displayName = "AutoCTM"
+authors = "Dxrmy"
+logoFile = "assets/autoctm/icon.png"
+description = '''Automatic procedural connected-texture overlays generated on-the-fly from your active resource packs.'''
+
+[[dependencies.autoctm]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.autoctm]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "CLIENT"

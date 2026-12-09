@@ -1,7 +1,7 @@
 package com.autoctm;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
@@ -107,7 +107,7 @@ public final class AutoCTMPackGenerator {
 
     public static void clearCache() {
         try {
-            Path cacheDir = FabricLoader.getInstance().getConfigDir().resolve("autoctm-cache");
+            Path cacheDir = FMLPaths.CONFIGDIR.get().resolve("autoctm-cache");
             if (Files.isDirectory(cacheDir)) {
                 try (var s = Files.list(cacheDir)) {
                     for (Path p : s.toList()) Files.deleteIfExists(p);
@@ -133,7 +133,7 @@ public final class AutoCTMPackGenerator {
         try {
             AutoCTMRules rules = AutoCTMRules.loadWithConfig(cfg);
             String cacheKey = computeCacheKey(filteredPacks, rules.rawJsonBytes, cfg);
-            Path cacheDir = FabricLoader.getInstance().getConfigDir().resolve("autoctm-cache");
+            Path cacheDir = FMLPaths.CONFIGDIR.get().resolve("autoctm-cache");
             Files.createDirectories(cacheDir);
             Path zipPath = cacheDir.resolve("autoctm_" + cacheKey + ".zip");
 
@@ -162,7 +162,7 @@ public final class AutoCTMPackGenerator {
             return null;
         }
         try {
-            Path rpDir = FabricLoader.getInstance().getGameDir().resolve("resourcepacks");
+            Path rpDir = FMLPaths.GAMEDIR.get().resolve("resourcepacks");
             Files.createDirectories(rpDir);
             Path out = rpDir.resolve("AutoCTM-Export.zip");
             Files.copy(src, out, StandardCopyOption.REPLACE_EXISTING);
