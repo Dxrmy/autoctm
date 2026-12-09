@@ -21,13 +21,31 @@
   },
   "families": {
     "terrain": {
-      "can_overlay_families": ["terrain"]
+      "can_overlay_families": [
+        "terrain",
+        "copper"
+      ]
     },
     "bricks": {
-      "can_overlay_families": ["bricks"]
+      "can_overlay_families": [
+        "bricks"
+      ]
     },
     "planks": {
-      "can_overlay_families": ["planks"]
+      "can_overlay_families": [
+        "planks"
+      ]
+    },
+    "wool": {
+      "can_overlay_families": [
+        "wool",
+        "planks"
+      ]
+    },
+    "copper": {
+      "can_overlay_families": [
+        "copper"
+      ]
     }
   },
   "exclude_exact": [
@@ -88,12 +106,8 @@
     "*_pane",
     "*_ice",
     "ice",
-    "*_wool",
     "*_concrete",
-    "*_concrete_powder",
     "*_coral_block",
-    "*_copper*",
-    "copper_*",
     "waxed_*"
   ],
   "blocks": [
@@ -103,20 +117,41 @@
       "allow_alpha": true,
       "archetype": "veins",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "faces": "all",
       "priority": 1000,
       "allowed_targets": [
-        "minecraft:deepslate", "minecraft:cobbled_deepslate",
-        "minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks",
-        "minecraft:deepslate_tiles", "minecraft:cracked_deepslate_tiles",
-        "minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone",
-        "minecraft:tuff", "minecraft:tuff_bricks", "minecraft:calcite",
-        "minecraft:andesite", "minecraft:diorite", "minecraft:granite",
-        "minecraft:blackstone", "minecraft:basalt", "minecraft:smooth_basalt",
-        "minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks",
-        "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
-        "minecraft:gravel", "minecraft:mud", "minecraft:packed_mud"
+        "minecraft:deepslate",
+        "minecraft:cobbled_deepslate",
+        "minecraft:deepslate_bricks",
+        "minecraft:cracked_deepslate_bricks",
+        "minecraft:deepslate_tiles",
+        "minecraft:cracked_deepslate_tiles",
+        "minecraft:stone",
+        "minecraft:cobblestone",
+        "minecraft:mossy_cobblestone",
+        "minecraft:tuff",
+        "minecraft:tuff_bricks",
+        "minecraft:calcite",
+        "minecraft:andesite",
+        "minecraft:diorite",
+        "minecraft:granite",
+        "minecraft:blackstone",
+        "minecraft:basalt",
+        "minecraft:smooth_basalt",
+        "minecraft:stone_bricks",
+        "minecraft:mossy_stone_bricks",
+        "minecraft:cracked_stone_bricks",
+        "minecraft:dirt",
+        "minecraft:coarse_dirt",
+        "minecraft:rooted_dirt",
+        "minecraft:gravel",
+        "minecraft:mud",
+        "minecraft:packed_mud"
       ]
     },
     {
@@ -124,18 +159,34 @@
       "texture": "magma",
       "archetype": "veins",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "bricks",
+        "copper"
+      ],
       "faces": "all",
       "priority": 950,
       "allowed_targets": [
-        "minecraft:netherrack", "minecraft:blackstone",
-        "minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks",
-        "minecraft:nether_bricks", "minecraft:cracked_nether_bricks", "minecraft:red_nether_bricks",
-        "minecraft:basalt", "minecraft:smooth_basalt",
-        "minecraft:stone", "minecraft:cobblestone",
-        "minecraft:deepslate", "minecraft:cobbled_deepslate",
-        "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:gravel",
-        "minecraft:sand", "minecraft:red_sand", "minecraft:soul_sand", "minecraft:soul_soil"
+        "minecraft:netherrack",
+        "minecraft:blackstone",
+        "minecraft:polished_blackstone_bricks",
+        "minecraft:cracked_polished_blackstone_bricks",
+        "minecraft:nether_bricks",
+        "minecraft:cracked_nether_bricks",
+        "minecraft:red_nether_bricks",
+        "minecraft:basalt",
+        "minecraft:smooth_basalt",
+        "minecraft:stone",
+        "minecraft:cobblestone",
+        "minecraft:deepslate",
+        "minecraft:cobbled_deepslate",
+        "minecraft:dirt",
+        "minecraft:coarse_dirt",
+        "minecraft:gravel",
+        "minecraft:sand",
+        "minecraft:red_sand",
+        "minecraft:soul_sand",
+        "minecraft:soul_soil"
       ]
     },
     {
@@ -143,7 +194,11 @@
       "texture": "snow",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "faces": "all",
       "priority": 900
     },
@@ -152,7 +207,11 @@
       "texture": "moss_block",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "faces": "all",
       "priority": 860
     },
@@ -161,7 +220,11 @@
       "texture": "pale_moss_block",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "faces": "all",
       "priority": 850
     },
@@ -170,14 +233,24 @@
       "texture": "snow",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "priority": 840,
       "faces": "top",
       "side_lip_texture": "grass_block_snow",
       "bottom_derivative": "minecraft:dirt",
       "allowed_targets": [
-        "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
-        "minecraft:podzol", "minecraft:mycelium", "minecraft:mud", "minecraft:packed_mud"
+        "minecraft:grass_block",
+        "minecraft:dirt",
+        "minecraft:coarse_dirt",
+        "minecraft:rooted_dirt",
+        "minecraft:podzol",
+        "minecraft:mycelium",
+        "minecraft:mud",
+        "minecraft:packed_mud"
       ]
     },
     {
@@ -185,7 +258,11 @@
       "texture": "grass_block_top",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "priority": 820,
       "faces": "top",
       "tintIndex": 0,
@@ -194,9 +271,13 @@
       "side_lip_allow_alpha": true,
       "bottom_derivative": "minecraft:dirt",
       "allowed_targets": [
-        "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
-        "minecraft:podzol", "minecraft:mycelium",
-        "minecraft:mud", "minecraft:packed_mud"
+        "minecraft:dirt",
+        "minecraft:coarse_dirt",
+        "minecraft:rooted_dirt",
+        "minecraft:podzol",
+        "minecraft:mycelium",
+        "minecraft:mud",
+        "minecraft:packed_mud"
       ]
     },
     {
@@ -204,7 +285,11 @@
       "texture": "mycelium_top",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "priority": 800,
       "faces": "top",
       "side_lip_texture": "mycelium_side",
@@ -215,7 +300,11 @@
       "texture": "podzol_top",
       "archetype": "overhang",
       "family": "terrain",
-      "can_overlay_families": ["terrain", "bricks"],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
       "priority": 780,
       "faces": "top",
       "side_lip_texture": "podzol_side",
@@ -231,8 +320,15 @@
       "side_lip_texture": "crimson_nylium_side",
       "bottom_derivative": "minecraft:netherrack",
       "allowed_targets": [
-        "minecraft:netherrack", "minecraft:basalt",
-        "minecraft:smooth_basalt", "minecraft:blackstone"
+        "minecraft:netherrack",
+        "minecraft:basalt",
+        "minecraft:smooth_basalt",
+        "minecraft:blackstone"
+      ],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
       ]
     },
     {
@@ -245,8 +341,15 @@
       "side_lip_texture": "warped_nylium_side",
       "bottom_derivative": "minecraft:netherrack",
       "allowed_targets": [
-        "minecraft:netherrack", "minecraft:basalt",
-        "minecraft:smooth_basalt", "minecraft:blackstone"
+        "minecraft:netherrack",
+        "minecraft:basalt",
+        "minecraft:smooth_basalt",
+        "minecraft:blackstone"
+      ],
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
       ]
     },
     {
@@ -254,7 +357,12 @@
       "texture": "mud",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 715
+      "priority": 715,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:packed_mud",
@@ -268,35 +376,60 @@
       "texture": "dirt",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 700
+      "priority": 700,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:coarse_dirt",
       "texture": "coarse_dirt",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 680
+      "priority": 680,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:rooted_dirt",
       "texture": "rooted_dirt",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 660
+      "priority": 660,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:sand",
       "texture": "sand",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 600
+      "priority": 600,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:red_sand",
       "texture": "red_sand",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 580
+      "priority": 580,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:soul_sand",
@@ -317,14 +450,24 @@
       "texture": "gravel",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 520
+      "priority": 520,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:clay",
       "texture": "clay",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 500
+      "priority": 500,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
     },
     {
       "block": "minecraft:netherrack",
@@ -508,7 +651,6 @@
       "family": "terrain",
       "priority": 185
     },
-
     {
       "block": "minecraft:mossy_stone_bricks",
       "texture": "mossy_stone_bricks",
@@ -656,7 +798,6 @@
       "family": "bricks",
       "priority": 180
     },
-
     {
       "block": "minecraft:oak_planks",
       "texture": "oak_planks",
@@ -754,6 +895,1434 @@
       "archetype": "plank_stagger",
       "family": "planks",
       "priority": 350
+    },
+    {
+      "block": "minecraft:suspicious_sand",
+      "texture": "suspicious_sand_0",
+      "archetype": "sand",
+      "family": "terrain",
+      "priority": 690,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
+    },
+    {
+      "block": "minecraft:suspicious_gravel",
+      "texture": "suspicious_gravel_0",
+      "archetype": "gravel",
+      "family": "terrain",
+      "priority": 540,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
+    },
+    {
+      "block": "minecraft:muddy_mangrove_roots",
+      "texture": "muddy_mangrove_roots_top",
+      "archetype": "mud",
+      "family": "terrain",
+      "priority": 620,
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ]
+    },
+    {
+      "block": "minecraft:nether_wart_block",
+      "texture": "nether_wart_block",
+      "archetype": "organic_overhang",
+      "family": "terrain",
+      "priority": 720
+    },
+    {
+      "block": "minecraft:warped_wart_block",
+      "texture": "warped_wart_block",
+      "archetype": "organic_overhang",
+      "family": "terrain",
+      "priority": 720
+    },
+    {
+      "block": "minecraft:bedrock",
+      "texture": "bedrock",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 50
+    },
+    {
+      "block": "minecraft:smooth_stone",
+      "texture": "smooth_stone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 375
+    },
+    {
+      "block": "minecraft:smooth_sandstone",
+      "texture": "sandstone_top",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 255
+    },
+    {
+      "block": "minecraft:smooth_red_sandstone",
+      "texture": "red_sandstone_top",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 245
+    },
+    {
+      "block": "minecraft:smooth_quartz",
+      "texture": "quartz_block_bottom",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 235
+    },
+    {
+      "block": "minecraft:mossy_cobblestone_slab",
+      "texture": "mossy_cobblestone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 440,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mossy_cobblestone_stairs",
+      "texture": "mossy_cobblestone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 440,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cobblestone_slab",
+      "texture": "cobblestone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 420,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cobblestone_stairs",
+      "texture": "cobblestone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 420,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cobbled_deepslate_slab",
+      "texture": "cobbled_deepslate",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 400,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cobbled_deepslate_stairs",
+      "texture": "cobbled_deepslate",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 400,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:stone_slab",
+      "texture": "stone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 380,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:stone_stairs",
+      "texture": "stone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 380,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:andesite_slab",
+      "texture": "andesite",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 340,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:andesite_stairs",
+      "texture": "andesite",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 340,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:diorite_slab",
+      "texture": "diorite",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 330,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:diorite_stairs",
+      "texture": "diorite",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 330,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:granite_slab",
+      "texture": "granite",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 320,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:granite_stairs",
+      "texture": "granite",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 320,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:tuff_slab",
+      "texture": "tuff",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 310,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:tuff_stairs",
+      "texture": "tuff",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 310,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:blackstone_slab",
+      "texture": "blackstone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 300,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:blackstone_stairs",
+      "texture": "blackstone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 300,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:sandstone_slab",
+      "texture": "sandstone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 260,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:sandstone_stairs",
+      "texture": "sandstone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 260,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:red_sandstone_slab",
+      "texture": "red_sandstone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 250,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:red_sandstone_stairs",
+      "texture": "red_sandstone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 250,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:prismarine_slab",
+      "texture": "prismarine",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 230,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:prismarine_stairs",
+      "texture": "prismarine",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 230,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:dark_prismarine_slab",
+      "texture": "dark_prismarine",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 220,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:dark_prismarine_stairs",
+      "texture": "dark_prismarine",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 220,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cinnabar_slab",
+      "texture": "cinnabar",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 210,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cinnabar_stairs",
+      "texture": "cinnabar",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 210,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:sulfur_slab",
+      "texture": "sulfur",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 205,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:sulfur_stairs",
+      "texture": "sulfur",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 205,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mossy_stone_brick_slab",
+      "texture": "mossy_stone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 900,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mossy_stone_brick_stairs",
+      "texture": "mossy_stone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 900,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:stone_brick_slab",
+      "texture": "stone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 850,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:stone_brick_stairs",
+      "texture": "stone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 850,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:deepslate_brick_slab",
+      "texture": "deepslate_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 750,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:deepslate_brick_stairs",
+      "texture": "deepslate_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 750,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:deepslate_tile_slab",
+      "texture": "deepslate_tiles",
+      "archetype": "brick_small",
+      "family": "bricks",
+      "priority": 700,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:deepslate_tile_stairs",
+      "texture": "deepslate_tiles",
+      "archetype": "brick_small",
+      "family": "bricks",
+      "priority": 700,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:brick_slab",
+      "texture": "bricks",
+      "archetype": "brick_small",
+      "family": "bricks",
+      "priority": 650,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:brick_stairs",
+      "texture": "bricks",
+      "archetype": "brick_small",
+      "family": "bricks",
+      "priority": 650,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:nether_brick_slab",
+      "texture": "nether_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 600,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:nether_brick_stairs",
+      "texture": "nether_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 600,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:red_nether_brick_slab",
+      "texture": "red_nether_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 550,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:red_nether_brick_stairs",
+      "texture": "red_nether_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 550,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:polished_blackstone_brick_slab",
+      "texture": "polished_blackstone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 500,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:polished_blackstone_brick_stairs",
+      "texture": "polished_blackstone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 500,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:end_stone_brick_slab",
+      "texture": "end_stone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 450,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:end_stone_brick_stairs",
+      "texture": "end_stone_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 450,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:prismarine_brick_slab",
+      "texture": "prismarine_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 400,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:prismarine_brick_stairs",
+      "texture": "prismarine_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 400,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mud_brick_slab",
+      "texture": "mud_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 350,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mud_brick_stairs",
+      "texture": "mud_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 350,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:tuff_brick_slab",
+      "texture": "tuff_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 300,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:tuff_brick_stairs",
+      "texture": "tuff_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 300,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:resin_brick_slab",
+      "texture": "resin_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:resin_brick_stairs",
+      "texture": "resin_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 200,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cinnabar_brick_slab",
+      "texture": "cinnabar_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 190,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cinnabar_brick_stairs",
+      "texture": "cinnabar_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 190,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:sulfur_brick_slab",
+      "texture": "sulfur_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 180,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:sulfur_brick_stairs",
+      "texture": "sulfur_bricks",
+      "archetype": "brick_large",
+      "family": "bricks",
+      "priority": 180,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:oak_slab",
+      "texture": "oak_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 900,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:oak_stairs",
+      "texture": "oak_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 900,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:spruce_slab",
+      "texture": "spruce_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 850,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:spruce_stairs",
+      "texture": "spruce_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 850,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:birch_slab",
+      "texture": "birch_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 800,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:birch_stairs",
+      "texture": "birch_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 800,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:jungle_slab",
+      "texture": "jungle_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 750,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:jungle_stairs",
+      "texture": "jungle_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 750,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:acacia_slab",
+      "texture": "acacia_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 700,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:acacia_stairs",
+      "texture": "acacia_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 700,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:dark_oak_slab",
+      "texture": "dark_oak_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 650,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:dark_oak_stairs",
+      "texture": "dark_oak_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 650,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mangrove_slab",
+      "texture": "mangrove_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 600,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:mangrove_stairs",
+      "texture": "mangrove_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 600,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cherry_slab",
+      "texture": "cherry_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 550,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cherry_stairs",
+      "texture": "cherry_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 550,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:bamboo_slab",
+      "texture": "bamboo_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 500,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:bamboo_stairs",
+      "texture": "bamboo_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 500,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:bamboo_mosaic_slab",
+      "texture": "bamboo_mosaic",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 490,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:bamboo_mosaic_stairs",
+      "texture": "bamboo_mosaic",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 490,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:poplar_slab",
+      "texture": "poplar_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 470,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:poplar_stairs",
+      "texture": "poplar_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 470,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:pale_oak_slab",
+      "texture": "pale_oak_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 450,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:pale_oak_stairs",
+      "texture": "pale_oak_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 450,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:crimson_slab",
+      "texture": "crimson_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 400,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:crimson_stairs",
+      "texture": "crimson_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 400,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:warped_slab",
+      "texture": "warped_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 350,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:warped_stairs",
+      "texture": "warped_planks",
+      "archetype": "plank_stagger",
+      "family": "planks",
+      "priority": 350,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_stone_slab",
+      "texture": "smooth_stone",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 375,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_sandstone_slab",
+      "texture": "sandstone_top",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 255,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_sandstone_stairs",
+      "texture": "sandstone_top",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 255,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_red_sandstone_slab",
+      "texture": "red_sandstone_top",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 245,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_red_sandstone_stairs",
+      "texture": "red_sandstone_top",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 245,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_quartz_slab",
+      "texture": "quartz_block_bottom",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 235,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:smooth_quartz_stairs",
+      "texture": "quartz_block_bottom",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 235,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:white_wool",
+      "texture": "white_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 600
+    },
+    {
+      "block": "minecraft:light_gray_wool",
+      "texture": "light_gray_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 590
+    },
+    {
+      "block": "minecraft:gray_wool",
+      "texture": "gray_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 580
+    },
+    {
+      "block": "minecraft:black_wool",
+      "texture": "black_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 570
+    },
+    {
+      "block": "minecraft:brown_wool",
+      "texture": "brown_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 560
+    },
+    {
+      "block": "minecraft:red_wool",
+      "texture": "red_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 550
+    },
+    {
+      "block": "minecraft:orange_wool",
+      "texture": "orange_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 540
+    },
+    {
+      "block": "minecraft:yellow_wool",
+      "texture": "yellow_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 530
+    },
+    {
+      "block": "minecraft:lime_wool",
+      "texture": "lime_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 520
+    },
+    {
+      "block": "minecraft:green_wool",
+      "texture": "green_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 510
+    },
+    {
+      "block": "minecraft:cyan_wool",
+      "texture": "cyan_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 500
+    },
+    {
+      "block": "minecraft:light_blue_wool",
+      "texture": "light_blue_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 490
+    },
+    {
+      "block": "minecraft:blue_wool",
+      "texture": "blue_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 480
+    },
+    {
+      "block": "minecraft:purple_wool",
+      "texture": "purple_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 470
+    },
+    {
+      "block": "minecraft:magenta_wool",
+      "texture": "magenta_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 460
+    },
+    {
+      "block": "minecraft:pink_wool",
+      "texture": "pink_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 450
+    },
+    {
+      "block": "minecraft:terracotta",
+      "texture": "terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 198
+    },
+    {
+      "block": "minecraft:white_terracotta",
+      "texture": "white_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 196
+    },
+    {
+      "block": "minecraft:light_gray_terracotta",
+      "texture": "light_gray_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 195
+    },
+    {
+      "block": "minecraft:gray_terracotta",
+      "texture": "gray_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 194
+    },
+    {
+      "block": "minecraft:black_terracotta",
+      "texture": "black_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 193
+    },
+    {
+      "block": "minecraft:brown_terracotta",
+      "texture": "brown_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 192
+    },
+    {
+      "block": "minecraft:red_terracotta",
+      "texture": "red_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 191
+    },
+    {
+      "block": "minecraft:orange_terracotta",
+      "texture": "orange_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 190
+    },
+    {
+      "block": "minecraft:yellow_terracotta",
+      "texture": "yellow_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 189
+    },
+    {
+      "block": "minecraft:lime_terracotta",
+      "texture": "lime_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 188
+    },
+    {
+      "block": "minecraft:green_terracotta",
+      "texture": "green_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 187
+    },
+    {
+      "block": "minecraft:cyan_terracotta",
+      "texture": "cyan_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 186
+    },
+    {
+      "block": "minecraft:light_blue_terracotta",
+      "texture": "light_blue_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 185
+    },
+    {
+      "block": "minecraft:blue_terracotta",
+      "texture": "blue_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 184
+    },
+    {
+      "block": "minecraft:purple_terracotta",
+      "texture": "purple_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 183
+    },
+    {
+      "block": "minecraft:magenta_terracotta",
+      "texture": "magenta_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 182
+    },
+    {
+      "block": "minecraft:pink_terracotta",
+      "texture": "pink_terracotta",
+      "archetype": "clustered",
+      "family": "terrain",
+      "priority": 181
+    },
+    {
+      "block": "minecraft:white_concrete_powder",
+      "texture": "white_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 530
+    },
+    {
+      "block": "minecraft:light_gray_concrete_powder",
+      "texture": "light_gray_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 529
+    },
+    {
+      "block": "minecraft:gray_concrete_powder",
+      "texture": "gray_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 528
+    },
+    {
+      "block": "minecraft:black_concrete_powder",
+      "texture": "black_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 527
+    },
+    {
+      "block": "minecraft:brown_concrete_powder",
+      "texture": "brown_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 526
+    },
+    {
+      "block": "minecraft:red_concrete_powder",
+      "texture": "red_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 525
+    },
+    {
+      "block": "minecraft:orange_concrete_powder",
+      "texture": "orange_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 524
+    },
+    {
+      "block": "minecraft:yellow_concrete_powder",
+      "texture": "yellow_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 523
+    },
+    {
+      "block": "minecraft:lime_concrete_powder",
+      "texture": "lime_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 522
+    },
+    {
+      "block": "minecraft:green_concrete_powder",
+      "texture": "green_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 521
+    },
+    {
+      "block": "minecraft:cyan_concrete_powder",
+      "texture": "cyan_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 520
+    },
+    {
+      "block": "minecraft:light_blue_concrete_powder",
+      "texture": "light_blue_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 519
+    },
+    {
+      "block": "minecraft:blue_concrete_powder",
+      "texture": "blue_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 518
+    },
+    {
+      "block": "minecraft:purple_concrete_powder",
+      "texture": "purple_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 517
+    },
+    {
+      "block": "minecraft:magenta_concrete_powder",
+      "texture": "magenta_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 516
+    },
+    {
+      "block": "minecraft:pink_concrete_powder",
+      "texture": "pink_concrete_powder",
+      "archetype": "powder_scatter",
+      "family": "terrain",
+      "priority": 515
+    },
+    {
+      "block": "minecraft:oxidized_copper",
+      "texture": "oxidized_copper",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 400
+    },
+    {
+      "block": "minecraft:waxed_oxidized_copper",
+      "texture": "oxidized_copper",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 400
+    },
+    {
+      "block": "minecraft:weathered_copper",
+      "texture": "weathered_copper",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 300
+    },
+    {
+      "block": "minecraft:waxed_weathered_copper",
+      "texture": "weathered_copper",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 300
+    },
+    {
+      "block": "minecraft:exposed_copper",
+      "texture": "exposed_copper",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 200
+    },
+    {
+      "block": "minecraft:waxed_exposed_copper",
+      "texture": "exposed_copper",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 200
+    },
+    {
+      "block": "minecraft:copper_block",
+      "texture": "copper_block",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 100
+    },
+    {
+      "block": "minecraft:waxed_copper_block",
+      "texture": "copper_block",
+      "archetype": "organic_overhang",
+      "family": "copper",
+      "priority": 100
+    },
+    {
+      "block": "minecraft:oxidized_cut_copper",
+      "texture": "oxidized_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 390
+    },
+    {
+      "block": "minecraft:oxidized_cut_copper_slab",
+      "texture": "oxidized_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 390,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:oxidized_cut_copper_stairs",
+      "texture": "oxidized_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 390,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_oxidized_cut_copper",
+      "texture": "oxidized_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 390
+    },
+    {
+      "block": "minecraft:waxed_oxidized_cut_copper_slab",
+      "texture": "oxidized_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 390,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_oxidized_cut_copper_stairs",
+      "texture": "oxidized_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 390,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:weathered_cut_copper",
+      "texture": "weathered_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 290
+    },
+    {
+      "block": "minecraft:weathered_cut_copper_slab",
+      "texture": "weathered_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 290,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:weathered_cut_copper_stairs",
+      "texture": "weathered_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 290,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_weathered_cut_copper",
+      "texture": "weathered_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 290
+    },
+    {
+      "block": "minecraft:waxed_weathered_cut_copper_slab",
+      "texture": "weathered_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 290,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_weathered_cut_copper_stairs",
+      "texture": "weathered_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 290,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:exposed_cut_copper",
+      "texture": "exposed_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 190
+    },
+    {
+      "block": "minecraft:exposed_cut_copper_slab",
+      "texture": "exposed_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 190,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:exposed_cut_copper_stairs",
+      "texture": "exposed_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 190,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_exposed_cut_copper",
+      "texture": "exposed_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 190
+    },
+    {
+      "block": "minecraft:waxed_exposed_cut_copper_slab",
+      "texture": "exposed_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 190,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_exposed_cut_copper_stairs",
+      "texture": "exposed_cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 190,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cut_copper",
+      "texture": "cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 90
+    },
+    {
+      "block": "minecraft:cut_copper_slab",
+      "texture": "cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 90,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cut_copper_stairs",
+      "texture": "cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 90,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_cut_copper",
+      "texture": "cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 90
+    },
+    {
+      "block": "minecraft:waxed_cut_copper_slab",
+      "texture": "cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 90,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:waxed_cut_copper_stairs",
+      "texture": "cut_copper",
+      "archetype": "brick_edge",
+      "family": "copper",
+      "priority": 90,
+      "target_only": true
     }
   ],
   "connected_glass": {
@@ -762,41 +2331,146 @@
     "layer": "cutout",
     "match_same_color_only": true,
     "blocks": [
-      {"block": "minecraft:glass", "texture": "glass"},
-      {"block": "minecraft:tinted_glass", "texture": "tinted_glass"},
-      {"block": "minecraft:white_stained_glass", "texture": "white_stained_glass"},
-      {"block": "minecraft:light_gray_stained_glass", "texture": "light_gray_stained_glass"},
-      {"block": "minecraft:gray_stained_glass", "texture": "gray_stained_glass"},
-      {"block": "minecraft:black_stained_glass", "texture": "black_stained_glass"},
-      {"block": "minecraft:brown_stained_glass", "texture": "brown_stained_glass"},
-      {"block": "minecraft:red_stained_glass", "texture": "red_stained_glass"},
-      {"block": "minecraft:orange_stained_glass", "texture": "orange_stained_glass"},
-      {"block": "minecraft:yellow_stained_glass", "texture": "yellow_stained_glass"},
-      {"block": "minecraft:lime_stained_glass", "texture": "lime_stained_glass"},
-      {"block": "minecraft:green_stained_glass", "texture": "green_stained_glass"},
-      {"block": "minecraft:cyan_stained_glass", "texture": "cyan_stained_glass"},
-      {"block": "minecraft:light_blue_stained_glass", "texture": "light_blue_stained_glass"},
-      {"block": "minecraft:blue_stained_glass", "texture": "blue_stained_glass"},
-      {"block": "minecraft:purple_stained_glass", "texture": "purple_stained_glass"},
-      {"block": "minecraft:magenta_stained_glass", "texture": "magenta_stained_glass"},
-      {"block": "minecraft:pink_stained_glass", "texture": "pink_stained_glass"},
-      {"block": "minecraft:glass_pane", "texture": "glass"},
-      {"block": "minecraft:white_stained_glass_pane", "texture": "white_stained_glass"},
-      {"block": "minecraft:light_gray_stained_glass_pane", "texture": "light_gray_stained_glass"},
-      {"block": "minecraft:gray_stained_glass_pane", "texture": "gray_stained_glass"},
-      {"block": "minecraft:black_stained_glass_pane", "texture": "black_stained_glass"},
-      {"block": "minecraft:brown_stained_glass_pane", "texture": "brown_stained_glass"},
-      {"block": "minecraft:red_stained_glass_pane", "texture": "red_stained_glass"},
-      {"block": "minecraft:orange_stained_glass_pane", "texture": "orange_stained_glass"},
-      {"block": "minecraft:yellow_stained_glass_pane", "texture": "yellow_stained_glass"},
-      {"block": "minecraft:lime_stained_glass_pane", "texture": "lime_stained_glass"},
-      {"block": "minecraft:green_stained_glass_pane", "texture": "green_stained_glass"},
-      {"block": "minecraft:cyan_stained_glass_pane", "texture": "cyan_stained_glass"},
-      {"block": "minecraft:light_blue_stained_glass_pane", "texture": "light_blue_stained_glass"},
-      {"block": "minecraft:blue_stained_glass_pane", "texture": "blue_stained_glass"},
-      {"block": "minecraft:purple_stained_glass_pane", "texture": "purple_stained_glass"},
-      {"block": "minecraft:magenta_stained_glass_pane", "texture": "magenta_stained_glass"},
-      {"block": "minecraft:pink_stained_glass_pane", "texture": "pink_stained_glass"}
+      {
+        "block": "minecraft:glass",
+        "texture": "glass"
+      },
+      {
+        "block": "minecraft:tinted_glass",
+        "texture": "tinted_glass"
+      },
+      {
+        "block": "minecraft:white_stained_glass",
+        "texture": "white_stained_glass"
+      },
+      {
+        "block": "minecraft:light_gray_stained_glass",
+        "texture": "light_gray_stained_glass"
+      },
+      {
+        "block": "minecraft:gray_stained_glass",
+        "texture": "gray_stained_glass"
+      },
+      {
+        "block": "minecraft:black_stained_glass",
+        "texture": "black_stained_glass"
+      },
+      {
+        "block": "minecraft:brown_stained_glass",
+        "texture": "brown_stained_glass"
+      },
+      {
+        "block": "minecraft:red_stained_glass",
+        "texture": "red_stained_glass"
+      },
+      {
+        "block": "minecraft:orange_stained_glass",
+        "texture": "orange_stained_glass"
+      },
+      {
+        "block": "minecraft:yellow_stained_glass",
+        "texture": "yellow_stained_glass"
+      },
+      {
+        "block": "minecraft:lime_stained_glass",
+        "texture": "lime_stained_glass"
+      },
+      {
+        "block": "minecraft:green_stained_glass",
+        "texture": "green_stained_glass"
+      },
+      {
+        "block": "minecraft:cyan_stained_glass",
+        "texture": "cyan_stained_glass"
+      },
+      {
+        "block": "minecraft:light_blue_stained_glass",
+        "texture": "light_blue_stained_glass"
+      },
+      {
+        "block": "minecraft:blue_stained_glass",
+        "texture": "blue_stained_glass"
+      },
+      {
+        "block": "minecraft:purple_stained_glass",
+        "texture": "purple_stained_glass"
+      },
+      {
+        "block": "minecraft:magenta_stained_glass",
+        "texture": "magenta_stained_glass"
+      },
+      {
+        "block": "minecraft:pink_stained_glass",
+        "texture": "pink_stained_glass"
+      },
+      {
+        "block": "minecraft:glass_pane",
+        "texture": "glass"
+      },
+      {
+        "block": "minecraft:white_stained_glass_pane",
+        "texture": "white_stained_glass"
+      },
+      {
+        "block": "minecraft:light_gray_stained_glass_pane",
+        "texture": "light_gray_stained_glass"
+      },
+      {
+        "block": "minecraft:gray_stained_glass_pane",
+        "texture": "gray_stained_glass"
+      },
+      {
+        "block": "minecraft:black_stained_glass_pane",
+        "texture": "black_stained_glass"
+      },
+      {
+        "block": "minecraft:brown_stained_glass_pane",
+        "texture": "brown_stained_glass"
+      },
+      {
+        "block": "minecraft:red_stained_glass_pane",
+        "texture": "red_stained_glass"
+      },
+      {
+        "block": "minecraft:orange_stained_glass_pane",
+        "texture": "orange_stained_glass"
+      },
+      {
+        "block": "minecraft:yellow_stained_glass_pane",
+        "texture": "yellow_stained_glass"
+      },
+      {
+        "block": "minecraft:lime_stained_glass_pane",
+        "texture": "lime_stained_glass"
+      },
+      {
+        "block": "minecraft:green_stained_glass_pane",
+        "texture": "green_stained_glass"
+      },
+      {
+        "block": "minecraft:cyan_stained_glass_pane",
+        "texture": "cyan_stained_glass"
+      },
+      {
+        "block": "minecraft:light_blue_stained_glass_pane",
+        "texture": "light_blue_stained_glass"
+      },
+      {
+        "block": "minecraft:blue_stained_glass_pane",
+        "texture": "blue_stained_glass"
+      },
+      {
+        "block": "minecraft:purple_stained_glass_pane",
+        "texture": "purple_stained_glass"
+      },
+      {
+        "block": "minecraft:magenta_stained_glass_pane",
+        "texture": "magenta_stained_glass"
+      },
+      {
+        "block": "minecraft:pink_stained_glass_pane",
+        "texture": "pink_stained_glass"
+      }
     ]
   }
 }

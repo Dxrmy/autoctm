@@ -98,7 +98,7 @@ public final class AutoCTMPackGenerator {
     private static String computeCacheKey(List<PackResources> packs, byte[] rulesBytes, AutoCTMConfig cfg) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         md.update(rulesBytes);
-        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.disabledBlocks + ":" + cfg.priorityOverrides).getBytes(StandardCharsets.UTF_8));
+        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
         for (PackResources p : packs) {
             md.update(p.packId().getBytes(StandardCharsets.UTF_8));
         }

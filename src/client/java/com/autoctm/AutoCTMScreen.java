@@ -240,6 +240,59 @@ public class AutoCTMScreen extends Screen {
                     init();
                 }
         ).bounds(rx + 162, 236, 68, 20).build());
+
+        final String[] styles = {
+                "rug_fringe", "wool_weave", "clustered",
+                "powder_scatter", "sand", "scatter",
+                "organic_overhang", "veins", "stone_chip",
+                "brick_large", "brick_small", "plank_stagger"
+        };
+        addRenderableWidget(Button.builder(
+                Component.literal("Style: " + sel.archetype()),
+                b -> {
+                    int cur = 0;
+                    for (int i = 0; i < styles.length; i++) {
+                        if (styles[i].equals(sel.archetype())) { cur = i; break; }
+                    }
+                    cfg.archetypeOverrides.put(sel.block(), styles[(cur + 1) % styles.length]);
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                }
+        ).bounds(rx, 260, 126, 20).build());
+
+        final String[] woolStyles = {"rug_fringe", "wool_weave", "clustered"};
+        addRenderableWidget(Button.builder(
+                Component.literal("Wool: " + cfg.woolStyle),
+                b -> {
+                    int cur = 0;
+                    for (int i = 0; i < woolStyles.length; i++) {
+                        if (woolStyles[i].equals(cfg.woolStyle)) { cur = i; break; }
+                    }
+                    cfg.woolStyle = woolStyles[(cur + 1) % woolStyles.length];
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                }
+        ).bounds(rx + 130, 260, 100, 20).build());
+
+        final String[] sandStyles = {"powder_scatter", "sand", "scatter"};
+        addRenderableWidget(Button.builder(
+                Component.literal("Sand: " + cfg.sandStyle),
+                b -> {
+                    int cur = 0;
+                    for (int i = 0; i < sandStyles.length; i++) {
+                        if (sandStyles[i].equals(cfg.sandStyle)) { cur = i; break; }
+                    }
+                    cfg.sandStyle = sandStyles[(cur + 1) % sandStyles.length];
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                }
+        ).bounds(rx, 284, 126, 20).build());
     }
 
     @Override

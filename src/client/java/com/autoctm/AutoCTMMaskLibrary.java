@@ -273,9 +273,14 @@ public final class AutoCTMMaskLibrary {
                         double drift = 1.5 + 3.0 * env * (0.5 + 0.5 * Math.sin((u + v) * (2.0 * Math.PI / 16.0) + phase));
                         mask[i] = dist[i] < 1.0f || dist[i] < drift;
                     } else {
-                        double depth = 1.5 + 3.0 * env * (0.65 * nWave[i] + 0.35 * nStep[i]);
-                        boolean tuft = env > 0.25 && dist[i] < depth + 1.2 && nTuft[i] > 0.68f;
-                        mask[i] = dist[i] < 1.0f || dist[i] < depth || tuft;
+                        double tau = 2.0 * Math.PI / 16.0;
+                        double wave = 0.55 * (0.5 + 0.5 * Math.sin(u * tau * 2.0 + v * tau + phase))
+                                + 0.45 * (0.5 + 0.5 * Math.cos(v * tau * 3.0 - u * tau * 1.5 + phase * 0.7));
+                        long iu = (long) Math.floor(u);
+                        long iv = (long) Math.floor(v);
+                        double fine = ((iu * 1973L ^ iv * 9277L ^ (seed & 0xFFFFL) * 26699L) & 0xFFL) / 255.0;
+                        double depth = 1.3 + env * (2.6 * wave + 0.9 * fine);
+                        mask[i] = dist[i] < 1.0f || dist[i] < depth;
                     }
                 }
             }
@@ -301,6 +306,69 @@ public final class AutoCTMMaskLibrary {
                         double density = Math.pow(1.0 - t, 1.05);
                         double clump = 0.55 * clump2[i] + 0.45 * clump3[i];
                         mask[i] = dist[i] < 1.5f || (dist[i] < maxR && clump < density * 0.94);
+                    }
+                }
+            }
+        } else if ("rug_fringe".equals(archetype)) {
+            long s16 = seed & 0xFFFFL;
+            for (int y = 0; y < w; y++) {
+                double v = (y + 0.5) / scale;
+                long iv = (long) Math.floor(v);
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    long iu = (long) Math.floor(u);
+                    boolean hit = false;
+                    for (String e : edges) {
+                        if (e.equals("L") && u < 1.0 + ((iv & 1) == 0 ? 1.4 + (Math.floorMod(iv * 7 + s16, 3) * 0.6) : 0.0)) hit = true;
+                        if (e.equals("R") && (16.0 - u) < 1.0 + ((iv & 1) == 0 ? 1.4 + (Math.floorMod(iv * 11 + s16, 3) * 0.6) : 0.0)) hit = true;
+                        if (e.equals("T") && v < 1.0 + ((iu & 1) == 0 ? 1.4 + (Math.floorMod(iu * 13 + s16, 3) * 0.6) : 0.0)) hit = true;
+                        if (e.equals("B") && (16.0 - v) < 1.0 + ((iu & 1) == 0 ? 1.4 + (Math.floorMod(iu * 17 + s16, 3) * 0.6) : 0.0)) hit = true;
+                    }
+                    if (isCornerOnly && dist[y * w + x] < 1.5f) hit = true;
+                    mask[y * w + x] = hit;
+                }
+            }
+        } else if ("wool_weave".equals(archetype)) {
+            long s16 = seed & 0xFFFFL;
+            for (int y = 0; y < w; y++) {
+                double v = (y + 0.5) / scale;
+                long iv = (long) Math.floor(v);
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    long iu = (long) Math.floor(u);
+                    int i = y * w + x;
+                    if (isCornerOnly) {
+                        mask[i] = dist[i] < 1.5f;
+                    } else {
+                        boolean stitch = ((Math.floorDiv(iu, 2) + iv) & 1) == 0 && Math.floorMod(iu * 3 + iv * 5 + s16, 5) != 0;
+                        mask[i] = dist[i] < 1.1f || (dist[i] < 2.6f && stitch);
+                    }
+                }
+            }
+        } else if ("powder_scatter".equals(archetype)) {
+            long s16 = seed & 0xFFFFL;
+            double phase = (s16 % 360) * 0.01745;
+            double tau = 2.0 * Math.PI / 16.0;
+            for (int y = 0; y < w; y++) {
+                double v = (y + 0.5) / scale;
+                long iv = (long) Math.floor(v);
+                double envV = Math.sin(Math.PI * Math.min(16.0, Math.max(0.0, v)) / 16.0);
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    long iu = (long) Math.floor(u);
+                    double envU = Math.sin(Math.PI * Math.min(16.0, Math.max(0.0, u)) / 16.0);
+                    double env = (edges.length == 1 && (edges[0].equals("L") || edges[0].equals("R"))) ? envV
+                            : (edges.length == 1 && (edges[0].equals("T") || edges[0].equals("B"))) ? envU
+                            : Math.max(envU, envV);
+                    double rnd = ((iu * 73856093L ^ iv * 19349663L ^ s16 * 83492791L) & 0xFFFL) / 4095.0;
+                    int i = y * w + x;
+                    if (isCornerOnly) {
+                        double cp = Math.max(0.0, Math.min(1.0, 1.0 - (dist[i] - 1.2) / 1.4));
+                        mask[i] = dist[i] < 1.2f || (dist[i] < 2.6f && rnd < cp * 0.65);
+                    } else {
+                        double drift = 1.0 + env * 1.8 * (0.5 + 0.5 * Math.sin(u * tau * 2.0 - v * tau * 1.5 + phase));
+                        double p = Math.max(0.0, Math.min(1.0, 1.0 - (dist[i] - drift) / 2.2));
+                        mask[i] = dist[i] < drift || (dist[i] < drift + 2.2 && rnd < Math.pow(p, 1.4) * 0.72);
                     }
                 }
             }

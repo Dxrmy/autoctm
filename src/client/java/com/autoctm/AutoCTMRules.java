@@ -37,7 +37,8 @@ public final class AutoCTMRules {
             boolean allowAlpha,
             String sideLipTexture,
             boolean sideLipAllowAlpha,
-            Set<String> allowedTargets
+            Set<String> allowedTargets,
+            boolean targetOnly
     ) {}
 
     public record GlassRule(String block, String texture) {}
@@ -121,7 +122,8 @@ public final class AutoCTMRules {
                         o.has("allow_alpha") && o.get("allow_alpha").getAsBoolean(),
                         o.has("side_lip_texture") ? o.get("side_lip_texture").getAsString() : null,
                         o.has("side_lip_allow_alpha") && o.get("side_lip_allow_alpha").getAsBoolean(),
-                        allowedTargets
+                        allowedTargets,
+                        o.has("target_only") && o.get("target_only").getAsBoolean()
                 ));
             }
 
@@ -165,7 +167,8 @@ public final class AutoCTMRules {
                                 false,
                                 null,
                                 false,
-                                null
+                                null,
+                                false
                         ));
                         dynamicFingerprint.append(blkId).append(':').append(td.archetype()).append(';');
                     }
@@ -198,7 +201,8 @@ public final class AutoCTMRules {
                             rb.allowAlpha() != null ? rb.allowAlpha() : existing.allowAlpha(),
                             rb.sideLipTexture() != null ? rb.sideLipTexture() : existing.sideLipTexture(),
                             rb.sideLipAllowAlpha() != null ? rb.sideLipAllowAlpha() : existing.sideLipAllowAlpha(),
-                            rb.allowedTargets() != null ? rb.allowedTargets() : existing.allowedTargets()
+                            rb.allowedTargets() != null ? rb.allowedTargets() : existing.allowedTargets(),
+                            existing.targetOnly()
                     ));
                 } else {
                     byBlock.put(rb.blockId(), new BlockRule(
@@ -214,7 +218,8 @@ public final class AutoCTMRules {
                             rb.allowAlpha() != null && rb.allowAlpha(),
                             rb.sideLipTexture(),
                             rb.sideLipAllowAlpha() != null && rb.sideLipAllowAlpha(),
-                            rb.allowedTargets()
+                            rb.allowedTargets(),
+                            false
                     ));
                 }
                 dynamicFingerprint.append("api:").append(rb.blockId()).append(':').append(rb.priority()).append(';');
@@ -234,11 +239,22 @@ public final class AutoCTMRules {
                 int prio = (cfg != null && cfg.priorityOverrides.containsKey(r.block()))
                         ? cfg.priorityOverrides.get(r.block())
                         : r.priority();
-                if (prio != r.priority()) {
+                String arch = r.archetype();
+                if (cfg != null) {
+                    if ("wool".equals(r.family()) && cfg.woolStyle != null) {
+                        arch = cfg.woolStyle;
+                    } else if (r.block().endsWith("_concrete_powder") && cfg.sandStyle != null) {
+                        arch = cfg.sandStyle;
+                    }
+                    if (cfg.archetypeOverrides.containsKey(r.block())) {
+                        arch = cfg.archetypeOverrides.get(r.block());
+                    }
+                }
+                if (prio != r.priority() || !arch.equals(r.archetype())) {
                     finalBlocks.add(new BlockRule(
-                            r.block(), r.texture(), r.archetype(), r.family(), prio,
+                            r.block(), r.texture(), arch, r.family(), prio,
                             r.faces(), r.tintIndex(), r.tintBlock(), r.canOverlayFamilies(),
-                            r.allowAlpha(), r.sideLipTexture(), r.sideLipAllowAlpha(), r.allowedTargets()
+                            r.allowAlpha(), r.sideLipTexture(), r.sideLipAllowAlpha(), r.allowedTargets(), r.targetOnly()
                     ));
                 } else {
                     finalBlocks.add(r);
@@ -262,6 +278,7 @@ public final class AutoCTMRules {
     public Map<String, List<BlockRule>> computeTargets() {
         Map<String, List<BlockRule>> map = new LinkedHashMap<>();
         for (BlockRule src : blocks) {
+            if (src.targetOnly()) continue;
             Set<String> allowedFams = src.canOverlayFamilies() != null
                     ? src.canOverlayFamilies()
                     : familyOverlays.getOrDefault(src.family(), Set.of(src.family()));

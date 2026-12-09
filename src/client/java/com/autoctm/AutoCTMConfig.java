@@ -20,8 +20,11 @@ public final class AutoCTMConfig {
     public boolean animatedOverlays = true;
     public boolean connectedGlass = true;
     public boolean glassGradients = true;
+    public String woolStyle = "rug_fringe";
+    public String sandStyle = "powder_scatter";
     public Set<String> disabledBlocks = new HashSet<>();
     public Map<String, Integer> priorityOverrides = new HashMap<>();
+    public Map<String, String> archetypeOverrides = new HashMap<>();
     public Set<String> excludedPacks = new HashSet<>();
 
     private static AutoCTMConfig instance;
@@ -41,7 +44,10 @@ public final class AutoCTMConfig {
                 if (cfg != null) {
                     if (cfg.disabledBlocks == null) cfg.disabledBlocks = new HashSet<>();
                     if (cfg.priorityOverrides == null) cfg.priorityOverrides = new HashMap<>();
+                    if (cfg.archetypeOverrides == null) cfg.archetypeOverrides = new HashMap<>();
                     if (cfg.excludedPacks == null) cfg.excludedPacks = new HashSet<>();
+                    if (cfg.woolStyle == null) cfg.woolStyle = "rug_fringe";
+                    if (cfg.sandStyle == null) cfg.sandStyle = "powder_scatter";
                     return cfg;
                 }
             } catch (Exception e) {
