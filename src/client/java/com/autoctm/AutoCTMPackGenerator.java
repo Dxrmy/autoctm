@@ -29,11 +29,21 @@ import java.util.zip.ZipOutputStream;
 public final class AutoCTMPackGenerator {
     private static final String PACK_ID = "autoctm:generated";
     private static volatile List<String> lastSeenPackIds = List.of();
+    private static volatile int lastMaxResolution = 16;
+    private static volatile int lastHighResCount = 0;
 
     private AutoCTMPackGenerator() {}
 
     public static List<String> getLastSeenPackIds() {
         return lastSeenPackIds;
+    }
+
+    public static int getLastMaxResolution() {
+        return lastMaxResolution;
+    }
+
+    public static int getLastHighResCount() {
+        return lastHighResCount;
     }
 
     public static void clearCache() {
@@ -178,6 +188,8 @@ public final class AutoCTMPackGenerator {
         Path tmpPng = targetZip.resolveSibling("tile_tmp.png");
         Map<String, List<AutoCTMRules.BlockRule>> targetsMap = rules.computeTargets();
         int sources = 0;
+        int maxRes = 16;
+        int highResCount = 0;
 
         try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmpZip))) {
             String mcmeta = "{\"pack\":{\"pack_format\":97,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
@@ -217,6 +229,8 @@ public final class AutoCTMPackGenerator {
                     zos.closeEntry();
 
                     int w = srcTex.frameWidth();
+                    if (w > maxRes) maxRes = w;
+                    if (w > 64) highResCount++;
                     int frames = srcTex.frameCount();
                     for (int i = 0; i < 17; i++) {
                         try (NativeImage outStrip = new NativeImage(NativeImage.Format.RGBA, w, w * frames, false)) {
@@ -310,6 +324,11 @@ public final class AutoCTMPackGenerator {
         }
 
         Files.move(tmpZip, targetZip, StandardCopyOption.REPLACE_EXISTING);
+        lastMaxResolution = maxRes;
+        lastHighResCount = highResCount;
+        if (maxRes > 64) {
+            AutoCTMClient.LOGGER.warn("AutoCTM detected {} block textures above 64x (max {}x). Packs up to 64x are recommended.", highResCount, maxRes);
+        }
         AutoCTMClient.LOGGER.info("AutoCTM generated {} overlay sources -> {}", sources, targetZip.getFileName());
     }
 }

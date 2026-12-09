@@ -253,6 +253,10 @@ public class AutoCTMScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         gfx.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
+        if (AutoCTMPackGenerator.getLastMaxResolution() > 64) {
+            String warn = "Warning: " + AutoCTMPackGenerator.getLastMaxResolution() + "x textures detected — packs up to 64x are recommended!";
+            gfx.centeredText(this.font, Component.literal(warn), this.width / 2, this.height - 16, 0xFFFFB84D);
+        }
 
         if (!showPacksTab && rules != null && !rules.blocks.isEmpty()) {
             int listW = Math.min(200, this.width / 2 - 20);
