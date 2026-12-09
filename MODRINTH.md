@@ -54,7 +54,7 @@
 <div align="center">
   <h2>Quick Install</h2>
   <p>
-    Available for <b>Minecraft 1.20.1</b>, <b>1.21.1</b>, and <b>26.3</b> (<b>Fabric</b>, <b>NeoForge</b>, and <b>Forge</b>) - requires <b>Continuity / NeoContinuity</b> or <b>Fusion</b> (plus <b>Fabric API</b> on Fabric).<br>
+    Available for <b>Minecraft 1.20.1</b>, <b>1.21.1</b>, and <b>26.3</b> (<b>Fabric</b>, <b>NeoForge</b>, and <b>Forge</b>) &mdash; requires <b>Continuity / NeoContinuity</b> or <b>Fusion</b> (plus <b>Fabric API</b> on Fabric).<br>
     <i>(Optional: <b>Mod Menu</b> on Fabric for the in-game 3D block displayer &amp; settings.)</i><br><br>
     Drop the matching <code>autoctm-1.0.0*.jar</code> into <code>.minecraft/mods/</code> and launch, overlays get cached automatically.
   </p>
@@ -76,11 +76,10 @@
 </details>
 
 <details>
-<summary><strong>Technical Details &amp; Building from Source</strong></summary>
+<summary><strong>Technical Details</strong></summary>
 
 - `MultiPackResourceManagerMixin` hooks client resource reloads and mounts the generated pack before Continuity scans `assets/*/optifine/ctm/`.
 - By default (`Boot: Main Menu`), `AutoCTMPackGenerator` builds missing/stale caches asynchronously after the title screen opens (showing a small status bar) and triggers a resource reload when done, or you can toggle `Boot: Before Menu` in the config screen.
 - Samples `assets/minecraft/textures/block/*.png` from active `PackResources`, preserves animated strips + `.png.mcmeta`, runs `AutoCTMMaskLibrary` on `NativeImage`, caches the ZIP under `config/autoctm-cache/` by SHA-256, and mounts it as a virtual `FilePackResources`.
-- Build: `.\gradlew.bat build` -> `build/libs/autoctm-1.0.0*.jar`
 
 </details>
