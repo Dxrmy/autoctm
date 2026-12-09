@@ -22,12 +22,15 @@ public class AutoCTMScreen extends Screen {
     private boolean previewSupported = true;
     private boolean showPacksTab = false;
     private int packScroll = 0;
-    private static final int ROWS_VISIBLE = 9;
 
     public AutoCTMScreen(Screen parent) {
         super(Component.literal("AutoCTM Configuration & Multi-Block Displayer"));
         this.parent = parent;
         reloadRulePreview();
+    }
+
+    private int rowsVisible() {
+        return Math.max(5, Math.min(14, (this.height - 96) / 21));
     }
 
     private void reloadRulePreview() {
@@ -56,13 +59,17 @@ public class AutoCTMScreen extends Screen {
         boolean ab = targetsMap.getOrDefault(trio[0].block(), List.of()).stream().anyMatch(r -> r.block().equals(trio[1].block()));
         boolean bc = targetsMap.getOrDefault(trio[1].block(), List.of()).stream().anyMatch(r -> r.block().equals(trio[2].block()));
         boolean ac = targetsMap.getOrDefault(trio[0].block(), List.of()).stream().anyMatch(r -> r.block().equals(trio[2].block()));
-        AutoCTMPreviewRenderer.renderMultiBlock(trio[0], trio[1], trio[2], previewSupported, ab, bc, ac);
+        AutoCTMPreviewRenderer.renderMultiBlock(
+                trio[0], trio[1], trio[2], previewSupported, ab, bc, ac
+        );
     }
 
     @Override
     protected void init() {
-        clearWidgets();
+        super.init();
         int topY = 26;
+        int rows = rowsVisible();
+
         addRenderableWidget(Button.builder(
                 Component.literal("AutoCTM: " + (cfg.enabled ? "ON" : "OFF")),
                 b -> {
@@ -71,34 +78,17 @@ public class AutoCTMScreen extends Screen {
                     AutoCTMPackGenerator.clearCache();
                     init();
                 }
-        ).bounds(14, topY, 105, 20).build());
+        ).bounds(14, topY, 96, 20).build());
 
         addRenderableWidget(Button.builder(
-                Component.literal("Animated: " + (cfg.animatedOverlays ? "ON" : "OFF")),
+                Component.literal("Anim: " + (cfg.animatedOverlays ? "ON" : "OFF")),
                 b -> {
                     cfg.animatedOverlays = !cfg.animatedOverlays;
                     cfg.save();
                     AutoCTMPackGenerator.clearCache();
                     init();
                 }
-        ).bounds(124, topY, 105, 20).build());
-
-        addRenderableWidget(Button.builder(
-                Component.literal("Regenerate All"),
-                b -> {
-                    cfg.save();
-                    AutoCTMPackGenerator.clearCache();
-                    Minecraft.getInstance().reloadResourcePacks();
-                }
-        ).bounds(234, topY, 96, 20).build());
-
-        addRenderableWidget(Button.builder(
-                Component.literal(showPacksTab ? "View: Packs" : "View: Blocks"),
-                b -> {
-                    showPacksTab = !showPacksTab;
-                    init();
-                }
-        ).bounds(334, topY, 84, 20).build());
+        ).bounds(114, topY, 76, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Glass: " + (cfg.connectedGlass ? "ON" : "OFF")),
@@ -108,7 +98,7 @@ public class AutoCTMScreen extends Screen {
                     AutoCTMPackGenerator.clearCache();
                     init();
                 }
-        ).bounds(422, topY, 72, 20).build());
+        ).bounds(194, topY, 72, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Grad: " + (cfg.glassGradients ? "ON" : "OFF")),
@@ -118,19 +108,39 @@ public class AutoCTMScreen extends Screen {
                     AutoCTMPackGenerator.clearCache();
                     init();
                 }
-        ).bounds(498, topY, 68, 20).build());
+        ).bounds(270, topY, 68, 20).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal(showPacksTab ? "Tab: Packs" : "Tab: Blocks"),
+                b -> {
+                    showPacksTab = !showPacksTab;
+                    init();
+                }
+        ).bounds(342, topY, 82, 20).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Regen All"),
+                b -> {
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    Minecraft.getInstance().reloadResourcePacks();
+                }
+        ).bounds(428, topY, 72, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Done"),
                 b -> this.onClose()
-        ).bounds(this.width - 74, topY, 60, 20).build());
+        ).bounds(this.width - 70, topY, 56, 20).build());
 
         if (showPacksTab) {
             List<String> packs = AutoCTMPackGenerator.getLastSeenPackIds();
             int listX = 14;
-            int listY = 56;
+            int listY = 58;
             int listW = this.width - 28;
-            for (int r = 0; r < ROWS_VISIBLE; r++) {
+            int maxPackOff = Math.max(0, packs.size() - rows);
+            if (packScroll > maxPackOff) packScroll = maxPackOff;
+
+            for (int r = 0; r < rows; r++) {
                 int idx = packScroll + r;
                 if (idx >= packs.size()) break;
                 String pid = packs.get(idx);
@@ -142,23 +152,28 @@ public class AutoCTMScreen extends Screen {
                     cfg.save();
                     AutoCTMPackGenerator.clearCache();
                     init();
-                }).bounds(listX, listY + r * 21, listW, 19).build());
+                }).bounds(listX + 4, listY + 4 + r * 21, listW - 8, 19).build());
             }
-            addRenderableWidget(Button.builder(Component.literal("▲"), b -> {
-                if (packScroll > 0) { packScroll = Math.max(0, packScroll - 4); init(); }
-            }).bounds(listX, listY + ROWS_VISIBLE * 21 + 4, 40, 18).build());
-            addRenderableWidget(Button.builder(Component.literal("▼"), b -> {
-                if (packScroll + ROWS_VISIBLE < packs.size()) { packScroll = Math.min(packs.size() - ROWS_VISIBLE, packScroll + 4); init(); }
-            }).bounds(listX + 46, listY + ROWS_VISIBLE * 21 + 4, 40, 18).build());
+
+            int navY = listY + rows * 21 + 10;
+            addRenderableWidget(Button.builder(Component.literal("< Prev"), b -> {
+                if (packScroll > 0) { packScroll = Math.max(0, packScroll - rows); init(); }
+            }).bounds(listX, navY, 56, 18).build());
+            addRenderableWidget(Button.builder(Component.literal("Next >"), b -> {
+                if (packScroll + rows < packs.size()) { packScroll = Math.min(maxPackOff, packScroll + rows); init(); }
+            }).bounds(listX + 60, navY, 56, 18).build());
             return;
         }
 
         if (rules == null || displayBlocks.isEmpty()) return;
 
         int listX = 14;
-        int listY = 56;
+        int listY = 58;
         int listW = Math.min(200, this.width / 2 - 20);
-        for (int r = 0; r < ROWS_VISIBLE; r++) {
+        int maxOff = Math.max(0, displayBlocks.size() - rows);
+        if (scrollOffset > maxOff) scrollOffset = maxOff;
+
+        for (int r = 0; r < rows; r++) {
             int idx = scrollOffset + r;
             if (idx >= displayBlocks.size()) break;
             AutoCTMRules.BlockRule br = displayBlocks.get(idx);
@@ -172,26 +187,28 @@ public class AutoCTMScreen extends Screen {
                 targetCIdx = 1;
                 refreshPreviewTexture();
                 init();
-            }).bounds(listX, listY + r * 21, listW, 19).build());
+            }).bounds(listX + 4, listY + 4 + r * 21, listW - 8, 19).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("▲"), b -> {
+        int navY = listY + rows * 21 + 10;
+        addRenderableWidget(Button.builder(Component.literal("< Prev"), b -> {
             if (scrollOffset > 0) {
-                scrollOffset = Math.max(0, scrollOffset - 4);
+                scrollOffset = Math.max(0, scrollOffset - rows);
                 init();
             }
-        }).bounds(listX, listY + ROWS_VISIBLE * 21 + 4, 40, 18).build());
+        }).bounds(listX, navY, 54, 18).build());
 
-        addRenderableWidget(Button.builder(Component.literal("▼"), b -> {
-            if (scrollOffset + ROWS_VISIBLE < displayBlocks.size()) {
-                scrollOffset = Math.min(displayBlocks.size() - ROWS_VISIBLE, scrollOffset + 4);
+        addRenderableWidget(Button.builder(Component.literal("Next >"), b -> {
+            if (scrollOffset + rows < displayBlocks.size()) {
+                scrollOffset = Math.min(maxOff, scrollOffset + rows);
                 init();
             }
-        }).bounds(listX + 46, listY + ROWS_VISIBLE * 21 + 4, 40, 18).build());
+        }).bounds(listX + 58, navY, 54, 18).build());
 
         int rx = listX + listW + 16;
         AutoCTMRules.BlockRule sel = displayBlocks.get(Math.min(selectedIdx, displayBlocks.size() - 1));
         boolean selDisabled = cfg.disabledBlocks.contains(sel.block());
+        int cy = 58 + AutoCTMPreviewRenderer.HEIGHT + 12;
 
         addRenderableWidget(Button.builder(
                 Component.literal(selDisabled ? "Enable" : "Disable"),
@@ -208,7 +225,7 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx, 212, 74, 20).build());
+        ).bounds(rx, cy, 74, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Prio -10"), b -> {
             cfg.priorityOverrides.put(sel.block(), sel.priority() - 10);
@@ -216,7 +233,7 @@ public class AutoCTMScreen extends Screen {
             AutoCTMPackGenerator.clearCache();
             reloadRulePreview();
             init();
-        }).bounds(rx + 78, 212, 66, 20).build());
+        }).bounds(rx + 78, cy, 66, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Prio +10"), b -> {
             cfg.priorityOverrides.put(sel.block(), sel.priority() + 10);
@@ -224,20 +241,20 @@ public class AutoCTMScreen extends Screen {
             AutoCTMPackGenerator.clearCache();
             reloadRulePreview();
             init();
-        }).bounds(rx + 148, 212, 66, 20).build());
+        }).bounds(rx + 148, cy, 66, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Regen Block"), b -> {
             cfg.save();
             AutoCTMPackGenerator.clearCache();
             Minecraft.getInstance().reloadResourcePacks();
-        }).bounds(rx, 236, 86, 20).build());
+        }).bounds(rx, cy + 24, 86, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Cycle B/C"), b -> {
             targetBIdx++;
             targetCIdx++;
             refreshPreviewTexture();
             init();
-        }).bounds(rx + 90, 236, 68, 20).build());
+        }).bounds(rx + 90, cy + 24, 68, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal(previewSupported ? "Supported" : "Open Air"),
@@ -246,7 +263,7 @@ public class AutoCTMScreen extends Screen {
                     refreshPreviewTexture();
                     init();
                 }
-        ).bounds(rx + 162, 236, 68, 20).build());
+        ).bounds(rx + 162, cy + 24, 68, 20).build());
 
         final String[] styles = {
                 "rug_fringe", "wool_weave", "clustered",
@@ -267,7 +284,7 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx, 260, 126, 20).build());
+        ).bounds(rx, cy + 48, 126, 20).build());
 
         final String[] woolStyles = {"rug_fringe", "wool_weave", "clustered"};
         addRenderableWidget(Button.builder(
@@ -283,7 +300,7 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx + 130, 260, 100, 20).build());
+        ).bounds(rx + 130, cy + 48, 100, 20).build());
 
         final String[] sandStyles = {"powder_scatter", "sand", "scatter"};
         addRenderableWidget(Button.builder(
@@ -299,7 +316,7 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx, 284, 126, 20).build());
+        ).bounds(rx, cy + 72, 126, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Slabs/Stairs: " + (cfg.enableSlabsAndStairs ? "ON" : "OFF")),
@@ -310,7 +327,7 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx + 130, 284, 114, 20).build());
+        ).bounds(rx + 130, cy + 72, 114, 20).build());
 
         AutoCTMRules.BlockRule[] trio = getTrio();
         String pairKey = trio[0].block() + "->" + trio[1].block();
@@ -325,7 +342,7 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx, 308, 126, 20).build());
+        ).bounds(rx, cy + 96, 126, 20).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Reset Block"),
@@ -340,7 +357,30 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 }
-        ).bounds(rx + 130, 308, 114, 20).build());
+        ).bounds(rx + 130, cy + 96, 114, 20).build());
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int rows = rowsVisible();
+        int step = (int) -Math.signum(scrollY) * 2;
+        if (step != 0) {
+            if (showPacksTab) {
+                int maxOff = Math.max(0, AutoCTMPackGenerator.getLastSeenPackIds().size() - rows);
+                packScroll = Math.max(0, Math.min(maxOff, packScroll + step));
+                init();
+                return true;
+            } else if (!displayBlocks.isEmpty()) {
+                int listW = Math.min(200, this.width / 2 - 20);
+                if (mouseX <= 14 + listW + 8) {
+                    int maxOff = Math.max(0, displayBlocks.size() - rows);
+                    scrollOffset = Math.max(0, Math.min(maxOff, scrollOffset + step));
+                    init();
+                    return true;
+                }
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -350,34 +390,85 @@ public class AutoCTMScreen extends Screen {
         }
     }
 
+    private void drawPanel(GuiGraphicsExtractor gfx, int x, int y, int w, int h) {
+        extractMenuBackground(gfx, x, y, w, h);
+        gfx.fill(x, y, x + w, y + h, 0x66000000);
+        gfx.fill(x, y, x + w, y + 1, 0xFF5A5A5A);
+        gfx.fill(x, y + h - 1, x + w, y + h, 0xFF3A3A3A);
+        gfx.fill(x, y, x + 1, y + h, 0xFF5A5A5A);
+        gfx.fill(x + w - 1, y, x + w, y + h, 0xFF3A3A3A);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
+        super.extractBackground(gfx, mouseX, mouseY, delta);
+        int rows = rowsVisible();
+        int listX = 14;
+        int listY = 58;
+        int listH = rows * 21 + 6;
+
+        // Header strip
+        gfx.fill(0, 0, this.width, 52, 0x70000000);
+        gfx.fill(0, 51, this.width, 52, 0xFF4A4A4A);
+
+        if (showPacksTab) {
+            drawPanel(gfx, listX, listY, this.width - 28, listH);
+        } else {
+            int listW = Math.min(200, this.width / 2 - 20);
+            drawPanel(gfx, listX, listY, listW, listH);
+
+            int rx = listX + listW + 16;
+            int rightW = Math.max(248, this.width - rx - 14);
+            drawPanel(gfx, rx - 4, listY - 2, rightW + 4, AutoCTMPreviewRenderer.HEIGHT + 6);
+            int cy = listY + AutoCTMPreviewRenderer.HEIGHT + 12;
+            drawPanel(gfx, rx - 4, cy - 4, rightW + 4, 124);
+        }
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         gfx.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
         if (AutoCTMPackGenerator.getLastMaxResolution() > 64) {
             String warn = "heads up: " + AutoCTMPackGenerator.getLastMaxResolution() + "x textures detected, 64x or lower works best";
-            gfx.centeredText(this.font, Component.literal(warn), this.width / 2, this.height - 16, 0xFFFFB84D);
+            gfx.centeredText(this.font, Component.literal(warn), this.width / 2, this.height - 14, 0xFFFFB84D);
         }
 
-        if (!showPacksTab && rules != null && !rules.blocks.isEmpty()) {
+        int rows = rowsVisible();
+        int navY = 58 + rows * 21 + 14;
+
+        if (showPacksTab) {
+            int total = AutoCTMPackGenerator.getLastSeenPackIds().size();
+            int pages = Math.max(1, (total + rows - 1) / rows);
+            int curPage = Math.min(pages, (packScroll / rows) + 1);
+            gfx.text(this.font, "Page " + curPage + "/" + pages, 136, navY, 0xFFCCCCCC);
+            return;
+        }
+
+        if (rules != null && !displayBlocks.isEmpty()) {
+            int total = displayBlocks.size();
+            int pages = Math.max(1, (total + rows - 1) / rows);
+            int curPage = Math.min(pages, (scrollOffset / rows) + 1);
+            gfx.text(this.font, "Page " + curPage + "/" + pages, 132, navY, 0xFFCCCCCC);
+
             int listW = Math.min(200, this.width / 2 - 20);
             int rx = 14 + listW + 16;
             AutoCTMRules.BlockRule[] trio = getTrio();
 
             gfx.blit(
                     AutoCTMPreviewRenderer.PREVIEW_TEX_ID,
-                    rx, 56, rx + AutoCTMPreviewRenderer.WIDTH, 56 + AutoCTMPreviewRenderer.HEIGHT,
+                    rx, 59, rx + AutoCTMPreviewRenderer.WIDTH, 59 + AutoCTMPreviewRenderer.HEIGHT,
                     0.0f, 1.0f, 0.0f, 1.0f
             );
 
             int tx = rx + AutoCTMPreviewRenderer.WIDTH + 10;
             if (tx + 90 < this.width) {
-                gfx.text(this.font, "A: " + trio[0].block().replace("minecraft:", ""), tx, 62, 0xFF9EE09E);
-                gfx.text(this.font, "B: " + trio[1].block().replace("minecraft:", ""), tx, 76, 0xFF8CE0FF);
-                gfx.text(this.font, "C: " + trio[2].block().replace("minecraft:", ""), tx, 90, 0xFFFFD580);
-                gfx.text(this.font, "Arch: " + trio[0].archetype(), tx, 110, 0xFFB5BCCB);
-                gfx.text(this.font, "Prio: " + trio[0].priority(), tx, 124, 0xFFB5BCCB);
-                gfx.text(this.font, "Faces: " + (trio[0].faces() == null ? "all" : trio[0].faces()), tx, 138, 0xFFB5BCCB);
+                gfx.text(this.font, "A: " + trio[0].block().replace("minecraft:", ""), tx, 64, 0xFF9EE09E);
+                gfx.text(this.font, "B: " + trio[1].block().replace("minecraft:", ""), tx, 78, 0xFF8CE0FF);
+                gfx.text(this.font, "C: " + trio[2].block().replace("minecraft:", ""), tx, 92, 0xFFFFD580);
+                gfx.text(this.font, "Arch: " + trio[0].archetype(), tx, 112, 0xFFB5BCCB);
+                gfx.text(this.font, "Prio: " + trio[0].priority(), tx, 126, 0xFFB5BCCB);
+                gfx.text(this.font, "Faces: " + (trio[0].faces() == null ? "all" : trio[0].faces()), tx, 140, 0xFFB5BCCB);
             }
         }
     }
