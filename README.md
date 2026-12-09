@@ -7,7 +7,7 @@
 </div>
 
 <div align="center">
-  <img width="100%" src="docs/gifs/comparison_4packs.gif" alt="AutoCTM 8-Panel Live Showcase">
+  <img width="100%" src="docs/gifs/comparison_4packs.gif?v=2" alt="AutoCTM 8-Panel Live Showcase">
 </div>
 
 <div align="center">
