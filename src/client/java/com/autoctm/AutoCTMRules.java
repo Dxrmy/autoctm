@@ -33,12 +33,16 @@ public final class AutoCTMRules {
             Set<String> allowedTargets
     ) {}
 
+    public record GlassRule(String block, String texture) {}
+
     public final List<BlockRule> blocks;
+    public final List<GlassRule> glassBlocks;
     public final Map<String, Set<String>> familyOverlays;
     public final byte[] rawJsonBytes;
 
-    private AutoCTMRules(List<BlockRule> blocks, Map<String, Set<String>> familyOverlays, byte[] rawJsonBytes) {
+    private AutoCTMRules(List<BlockRule> blocks, List<GlassRule> glassBlocks, Map<String, Set<String>> familyOverlays, byte[] rawJsonBytes) {
         this.blocks = blocks;
+        this.glassBlocks = glassBlocks;
         this.familyOverlays = familyOverlays;
         this.rawJsonBytes = rawJsonBytes;
     }
@@ -99,7 +103,15 @@ public final class AutoCTMRules {
                         allowedTargets
                 ));
             }
-            return new AutoCTMRules(list, fams, raw);
+            List<GlassRule> glassList = new ArrayList<>();
+            if (root.has("connected_glass")) {
+                JsonObject cg = root.getAsJsonObject("connected_glass");
+                for (JsonElement ge : cg.getAsJsonArray("blocks")) {
+                    JsonObject go = ge.getAsJsonObject();
+                    glassList.add(new GlassRule(go.get("block").getAsString(), go.get("texture").getAsString()));
+                }
+            }
+            return new AutoCTMRules(list, glassList, fams, raw);
         }
     }
 

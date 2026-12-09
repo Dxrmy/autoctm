@@ -99,6 +99,26 @@ public class AutoCTMScreen extends Screen {
         ).bounds(334, topY, 84, 20).build());
 
         addRenderableWidget(Button.builder(
+                Component.literal("Glass: " + (cfg.connectedGlass ? "ON" : "OFF")),
+                b -> {
+                    cfg.connectedGlass = !cfg.connectedGlass;
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    init();
+                }
+        ).bounds(422, topY, 72, 20).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Grad: " + (cfg.glassGradients ? "ON" : "OFF")),
+                b -> {
+                    cfg.glassGradients = !cfg.glassGradients;
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    init();
+                }
+        ).bounds(498, topY, 68, 20).build());
+
+        addRenderableWidget(Button.builder(
                 Component.literal("Done"),
                 b -> this.onClose()
         ).bounds(this.width - 74, topY, 60, 20).build());

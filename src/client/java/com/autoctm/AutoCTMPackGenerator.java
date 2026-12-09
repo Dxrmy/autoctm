@@ -88,7 +88,7 @@ public final class AutoCTMPackGenerator {
     private static String computeCacheKey(List<PackResources> packs, byte[] rulesBytes, AutoCTMConfig cfg) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         md.update(rulesBytes);
-        md.update((cfg.animatedOverlays + ":" + cfg.disabledBlocks + ":" + cfg.priorityOverrides).getBytes(StandardCharsets.UTF_8));
+        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.disabledBlocks + ":" + cfg.priorityOverrides).getBytes(StandardCharsets.UTF_8));
         for (PackResources p : packs) {
             md.update(p.packId().getBytes(StandardCharsets.UTF_8));
         }
@@ -259,6 +259,46 @@ public final class AutoCTMPackGenerator {
                                     try (NativeImage tile = AutoCTMMaskLibrary.generateSideLipTile(lipImg, src.block(), i)) {
                                         writeImageEntry(zos, lipBase + "/" + i + ".png", tile, tmpPng);
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (cfg.connectedGlass && !rules.glassBlocks.isEmpty()) {
+                List<String> stainedBlocks = rules.glassBlocks.stream()
+                        .map(AutoCTMRules.GlassRule::block)
+                        .filter(b -> b.endsWith("_stained_glass"))
+                        .toList();
+
+                for (AutoCTMRules.GlassRule gr : rules.glassBlocks) {
+                    try (NativeImage gImg = loadSolidTexture(packs, gr.texture(), true)) {
+                        if (gImg == null) continue;
+                        String folder = gr.block().substring(gr.block().indexOf(':') + 1);
+                        String gBase = "assets/minecraft/optifine/ctm/universal_glass/" + folder;
+                        String layer = (gr.block().equals("minecraft:glass") || gr.block().equals("minecraft:glass_pane")) ? "cutout" : "translucent";
+                        String gProps = "matchBlocks=" + gr.block() + "\nmethod=ctm_compact\ntiles=0-4\nconnect=block\nlayer=" + layer + "\n";
+                        zos.putNextEntry(new ZipEntry(gBase + "/glass.properties"));
+                        zos.write(gProps.getBytes(StandardCharsets.UTF_8));
+                        zos.closeEntry();
+                        for (int i = 0; i < 5; i++) {
+                            try (NativeImage tile = AutoCTMMaskLibrary.generateCompactGlassTile(gImg, i)) {
+                                writeImageEntry(zos, gBase + "/" + i + ".png", tile, tmpPng);
+                            }
+                        }
+
+                        if (cfg.glassGradients && gr.block().endsWith("_stained_glass") && stainedBlocks.size() > 1) {
+                            List<String> otherStained = stainedBlocks.stream().filter(b -> !b.equals(gr.block())).toList();
+                            String gradBase = "assets/minecraft/optifine/ctm/universal_glass/" + folder + "_grad";
+                            String gradProps = "matchBlocks=" + String.join(" ", otherStained)
+                                    + "\nmethod=overlay\ntiles=0-16\nconnectBlocks=" + gr.block()
+                                    + "\nconnect=block\nlayer=translucent\n";
+                            zos.putNextEntry(new ZipEntry(gradBase + "/overlay.properties"));
+                            zos.write(gradProps.getBytes(StandardCharsets.UTF_8));
+                            zos.closeEntry();
+                            for (int i = 0; i < 17; i++) {
+                                try (NativeImage tile = AutoCTMMaskLibrary.generateGlassGradientTile(gImg, i)) {
+                                    writeImageEntry(zos, gradBase + "/" + i + ".png", tile, tmpPng);
                                 }
                             }
                         }

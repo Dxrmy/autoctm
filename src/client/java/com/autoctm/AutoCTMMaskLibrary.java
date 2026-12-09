@@ -422,4 +422,74 @@ public final class AutoCTMMaskLibrary {
         }
         return out;
     }
+
+    /**
+     * Generates the 5 tiles (0..4) for Continuity method=ctm_compact:
+     * 0=all borders, 1=no borders, 2=top+bottom borders, 3=left+right borders, 4=inner corner dots only.
+     */
+    public static NativeImage generateCompactGlassTile(NativeImage src, int tileIdx) {
+        int w = src.getWidth();
+        int rim = Math.max(1, (int) Math.round(w / 16.0));
+        NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
+        for (int y = 0; y < w; y++) {
+            boolean onT = y < rim, onB = y >= w - rim;
+            int sy = Math.min(w - rim - 1, Math.max(rim, y));
+            for (int x = 0; x < w; x++) {
+                boolean onL = x < rim, onR = x >= w - rim;
+                int sx = Math.min(w - rim - 1, Math.max(rim, x));
+                boolean keepBorder = switch (tileIdx) {
+                    case 0 -> onL || onR || onT || onB;
+                    case 2 -> onT || onB;
+                    case 3 -> onL || onR;
+                    case 4 -> (onL || onR) && (onT || onB);
+                    default -> false;
+                };
+                out.setPixel(x, y, keepBorder ? src.getPixel(x, y) : src.getPixel(sx, sy));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Generates a smooth 0% -> 50% translucent gradient tile (0..16) for cross-color stained glass.
+     */
+    public static NativeImage generateGlassGradientTile(NativeImage src, int tileIdx) {
+        int w = src.getWidth();
+        double scale = w / 16.0;
+        String[] edges = TILE_EDGES[tileIdx];
+        String[] corners = TILE_CORNERS[tileIdx];
+        int centerArgb = src.getPixel(w / 2, w / 2);
+        int baseA = (centerArgb >>> 24) & 0xFF;
+        if (baseA < 20) baseA = 110;
+        int rgb = centerArgb & 0x00FFFFFF;
+
+        NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
+        for (int y = 0; y < w; y++) {
+            double v = (y + 0.5) / scale;
+            for (int x = 0; x < w; x++) {
+                double u = (x + 0.5) / scale;
+                double d = 32.0;
+                for (String e : edges) {
+                    switch (e) {
+                        case "T" -> d = Math.min(d, v);
+                        case "B" -> d = Math.min(d, 16.0 - v);
+                        case "L" -> d = Math.min(d, u);
+                        case "R" -> d = Math.min(d, 16.0 - u);
+                    }
+                }
+                for (String c : corners) {
+                    switch (c) {
+                        case "TL" -> d = Math.min(d, Math.hypot(u, v));
+                        case "TR" -> d = Math.min(d, Math.hypot(16.0 - u, v));
+                        case "BL" -> d = Math.min(d, Math.hypot(u, 16.0 - v));
+                        case "BR" -> d = Math.min(d, Math.hypot(16.0 - u, 16.0 - v));
+                    }
+                }
+                double t = Math.max(0.0, 1.0 - d / 5.0);
+                int a = (int) Math.round(baseA * 0.55 * t);
+                out.setPixel(x, y, (a << 24) | rgb);
+            }
+        }
+        return out;
+    }
 }

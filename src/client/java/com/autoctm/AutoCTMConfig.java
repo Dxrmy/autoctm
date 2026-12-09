@@ -18,6 +18,8 @@ public final class AutoCTMConfig {
 
     public boolean enabled = true;
     public boolean animatedOverlays = true;
+    public boolean connectedGlass = true;
+    public boolean glassGradients = true;
     public Set<String> disabledBlocks = new HashSet<>();
     public Map<String, Integer> priorityOverrides = new HashMap<>();
     public Set<String> excludedPacks = new HashSet<>();
