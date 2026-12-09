@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -16,8 +17,11 @@ public class AutoCTMScreen extends Screen {
     private final Screen parent;
     private final AutoCTMConfig cfg = AutoCTMConfig.get();
     private AutoCTMRules rules;
+    private List<AutoCTMRules.BlockRule> allDisplayBlocks = List.of();
     private List<AutoCTMRules.BlockRule> displayBlocks = List.of();
     private Map<String, List<AutoCTMRules.BlockRule>> targetsMap;
+    private String searchQuery = "";
+    private EditBox searchBox;
     private int selectedIdx = 0;
     private int targetBIdx = 0;
     private int targetCIdx = 1;
@@ -45,12 +49,37 @@ public class AutoCTMScreen extends Screen {
     private void reloadRulePreview() {
         try {
             this.rules = AutoCTMRules.loadForUi(cfg);
-            this.displayBlocks = rules.blocks.stream().filter(r -> !r.targetOnly()).toList();
+            this.allDisplayBlocks = rules.blocks.stream().filter(r -> !r.targetOnly()).toList();
+            applySearchFilter(false);
             this.targetsMap = rules.computeTargets(cfg);
             refreshPreviewTexture();
         } catch (Exception e) {
             AutoCTMClient.LOGGER.error("Failed to load AutoCTM rules for UI", e);
         }
+    }
+
+    private void applySearchFilter(boolean resetSelection) {
+        String q = searchQuery == null ? "" : searchQuery.trim().toLowerCase();
+        if (q.isEmpty()) {
+            this.displayBlocks = allDisplayBlocks;
+        } else {
+            this.displayBlocks = allDisplayBlocks.stream()
+                    .filter(r -> r.block().toLowerCase().contains(q) || r.archetype().toLowerCase().contains(q))
+                    .toList();
+        }
+        if (resetSelection) {
+            scrollOffset = 0;
+            selectedIdx = 0;
+            targetBIdx = 0;
+            targetCIdx = 1;
+            refreshPreviewTexture();
+        }
+    }
+
+    private String currentPresetName() {
+        if (cfg.overlayDistance <= 0.75) return "Subtle";
+        if (cfg.overlayDistance >= 1.35) return "Overgrown";
+        return "Default";
     }
 
     private AutoCTMRules.BlockRule[] getTrio() {
@@ -163,15 +192,30 @@ public class AutoCTMScreen extends Screen {
             return;
         }
 
-        if (rules == null || displayBlocks.isEmpty()) return;
+        if (rules == null) return;
 
         int listX = 14;
-        int listY = 48;
         int listW = Math.min(196, this.width / 2 - 20);
-        int maxOff = Math.max(0, displayBlocks.size() - rows);
+        searchBox = new EditBox(this.font, listX, 48, listW, 18, Component.literal("Search blocks"));
+        searchBox.setHint(Component.literal("Search blocks (e.g. brick, modid:)..."));
+        searchBox.setValue(searchQuery);
+        searchBox.setResponder(val -> {
+            if (!val.equals(searchQuery)) {
+                searchQuery = val;
+                applySearchFilter(true);
+                boolean hadFocus = searchBox.isFocused();
+                init();
+                if (hadFocus && searchBox != null) searchBox.setFocused(true);
+            }
+        });
+        addRenderableWidget(searchBox);
+
+        int listY = 70;
+        int blockRows = Math.max(4, (this.height - 114) / 21);
+        int maxOff = Math.max(0, displayBlocks.size() - blockRows);
         if (scrollOffset > maxOff) scrollOffset = maxOff;
 
-        for (int r = 0; r < rows; r++) {
+        for (int r = 0; r < blockRows; r++) {
             int idx = scrollOffset + r;
             if (idx >= displayBlocks.size()) break;
             AutoCTMRules.BlockRule br = displayBlocks.get(idx);
@@ -190,18 +234,20 @@ public class AutoCTMScreen extends Screen {
                     });
         }
 
-        int navY = listY + rows * 21 + 8;
+        int navY = listY + blockRows * 21 + 8;
         tipBtn(listX, navY, 52, 18, "< Prev", "Previous page of blocks.", b -> {
-            if (scrollOffset > 0) { scrollOffset = Math.max(0, scrollOffset - rows); init(); }
+            if (scrollOffset > 0) { scrollOffset = Math.max(0, scrollOffset - blockRows); init(); }
         });
         tipBtn(listX + 56, navY, 52, 18, "Next >", "Next page of blocks.", b -> {
-            if (scrollOffset + rows < displayBlocks.size()) { scrollOffset = Math.min(maxOff, scrollOffset + rows); init(); }
+            if (scrollOffset + blockRows < displayBlocks.size()) { scrollOffset = Math.min(maxOff, scrollOffset + blockRows); init(); }
         });
+
+        if (displayBlocks.isEmpty()) return;
 
         int rx = listX + listW + 16;
         AutoCTMRules.BlockRule sel = displayBlocks.get(Math.min(selectedIdx, displayBlocks.size() - 1));
         boolean selDisabled = cfg.disabledBlocks.contains(sel.block());
-        int cy = listY + AutoCTMPreviewRenderer.HEIGHT + 14;
+        int cy = 48 + AutoCTMPreviewRenderer.HEIGHT + 14;
 
         // Section 1: Selected block controls
         tipBtn(rx, cy + 12, 92, 18,
@@ -375,6 +421,33 @@ public class AutoCTMScreen extends Screen {
         distSlider.setTooltip(Tooltip.create(Component.literal("Adjust how far overlays reach across adjacent blocks (0.40x to 2.00x).")));
         addRenderableWidget(distSlider);
 
+        tipBtn(rx + 262, cy + 76, 62, 18,
+                currentPresetName(),
+                "1-click style preset: cycles Subtle (0.65x), Default (1.00x), and Overgrown (1.55x).",
+                b -> {
+                    String cur = currentPresetName();
+                    if ("Subtle".equals(cur)) {
+                        cfg.overlayDistance = 1.00;
+                        cfg.woolStyle = "rug_fringe";
+                        cfg.sandStyle = "powder_scatter";
+                        cfg.glassGradients = true;
+                    } else if ("Default".equals(cur)) {
+                        cfg.overlayDistance = 1.55;
+                        cfg.woolStyle = "rug_fringe";
+                        cfg.sandStyle = "powder_scatter";
+                        cfg.glassGradients = true;
+                    } else {
+                        cfg.overlayDistance = 0.65;
+                        cfg.woolStyle = "wool_weave";
+                        cfg.sandStyle = "sand";
+                        cfg.glassGradients = false;
+                    }
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                });
+
         tipBtn(rx + 262, cy + 120, 62, 18,
                 "Export",
                 "Export the generated Continuity pack to .minecraft/resourcepacks/AutoCTM-Export.zip.",
@@ -476,13 +549,14 @@ public class AutoCTMScreen extends Screen {
             drawPanel(gfx, listX, listY, this.width - 28, listH);
         } else {
             int listW = Math.min(196, this.width / 2 - 20);
-            drawPanel(gfx, listX, listY, listW, listH);
+            int blockRows = Math.max(4, (this.height - 114) / 21);
+            drawPanel(gfx, listX, 70, listW, blockRows * 21 + 6);
 
             int rx = listX + listW + 16;
             int rightW = Math.max(326, this.width - rx - 14);
             drawPanel(gfx, rx - 4, listY - 2, rightW + 4, AutoCTMPreviewRenderer.HEIGHT + 6);
             int cy = listY + AutoCTMPreviewRenderer.HEIGHT + 10;
-            drawPanel(gfx, rx - 4, cy, rightW + 4, 126);
+            drawPanel(gfx, rx - 4, cy, rightW + 4, 142);
         }
     }
 
@@ -509,11 +583,17 @@ public class AutoCTMScreen extends Screen {
             return;
         }
 
-        if (rules != null && !displayBlocks.isEmpty()) {
+        if (rules != null) {
+            int blockRows = Math.max(4, (this.height - 114) / 21);
+            int bNavY = 70 + blockRows * 21 + 12;
             int total = displayBlocks.size();
-            int pages = Math.max(1, (total + rows - 1) / rows);
-            int curPage = Math.min(pages, (scrollOffset / rows) + 1);
-            gfx.text(this.font, "Page " + curPage + "/" + pages, 128, navY, 0xFFCCCCCC);
+            int pages = Math.max(1, (total + blockRows - 1) / blockRows);
+            int curPage = Math.min(pages, (scrollOffset / blockRows) + 1);
+            gfx.text(this.font, "Page " + curPage + "/" + pages, 128, bNavY, 0xFFCCCCCC);
+            if (displayBlocks.isEmpty()) {
+                gfx.text(this.font, "No matching blocks", 24, 82, 0xFF9AA3B2);
+                return;
+            }
 
             int listW = Math.min(196, this.width / 2 - 20);
             int rx = 14 + listW + 16;
