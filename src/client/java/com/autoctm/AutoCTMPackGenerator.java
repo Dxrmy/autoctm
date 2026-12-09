@@ -187,7 +187,7 @@ public final class AutoCTMPackGenerator {
     };
 
     private static boolean isModLoaded(String id) {
-        return FabricLoader.getInstance().isModLoaded(id);
+        return net.neoforged.fml.ModList.get().isLoaded(id);
     }
 
     private static boolean useFusionEngine() {
