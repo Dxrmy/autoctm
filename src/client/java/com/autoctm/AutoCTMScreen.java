@@ -118,42 +118,60 @@ public class AutoCTMScreen extends Screen {
         int topY = 20;
         int rows = rowsVisible();
 
-        tipBtn(14, topY, 86, 18,
+        int topW = Math.max(540, this.width - 28);
+        int tx0 = 14;
+        int doneW = 50;
+        int availTop = topW - doneW - 8;
+        int b1 = Math.min(78, availTop * 12 / 100);
+        int b2 = Math.min(76, availTop * 12 / 100);
+        int b3 = Math.min(70, availTop * 11 / 100);
+        int b4 = Math.min(90, availTop * 15 / 100);
+        int b5 = Math.min(82, availTop * 14 / 100);
+        int b6 = Math.min(104, availTop * 18 / 100);
+        int b7 = Math.min(88, Math.max(64, availTop - (b1 + b2 + b3 + b4 + b5 + b6 + 24)));
+
+        tipBtn(tx0, topY, b1, 18,
                 "Mod: " + (cfg.enabled ? "ON" : "OFF"),
                 "Turn all AutoCTM connected overlays on or off.",
                 b -> { cfg.enabled = !cfg.enabled; cfg.save(); AutoCTMPackGenerator.clearCache(); init(); });
+        tx0 += b1 + 4;
 
-        tipBtn(104, topY, 80, 18,
+        tipBtn(tx0, topY, b2, 18,
                 "Anim: " + (cfg.animatedOverlays ? "ON" : "OFF"),
                 "Keep animated textures (like magma) animated in overlays.",
                 b -> { cfg.animatedOverlays = !cfg.animatedOverlays; cfg.save(); AutoCTMPackGenerator.clearCache(); init(); });
+        tx0 += b2 + 4;
 
-        tipBtn(188, topY, 72, 18,
+        tipBtn(tx0, topY, b3, 18,
                 "Glass: " + (cfg.connectedGlass ? "ON" : "OFF"),
                 "Connect glass blocks seamlessly without inner borders.",
                 b -> { cfg.connectedGlass = !cfg.connectedGlass; cfg.save(); AutoCTMPackGenerator.clearCache(); init(); });
+        tx0 += b3 + 4;
 
-        tipBtn(264, topY, 92, 18,
+        tipBtn(tx0, topY, b4, 18,
                 "Glass Fade: " + (cfg.glassGradients ? "ON" : "OFF"),
                 "Fade stained glass colors smoothly into neighboring glass colors.",
                 b -> { cfg.glassGradients = !cfg.glassGradients; cfg.save(); AutoCTMPackGenerator.clearCache(); init(); });
+        tx0 += b4 + 4;
 
-        tipBtn(360, topY, 84, 18,
+        tipBtn(tx0, topY, b5, 18,
                 showPacksTab ? "View: Packs" : "View: Blocks",
                 "Switch between per-block settings and resource pack exclusions.",
                 b -> { showPacksTab = !showPacksTab; init(); });
+        tx0 += b5 + 4;
 
-        tipBtn(448, topY, 102, 18,
+        tipBtn(tx0, topY, b6, 18,
                 "Boot: " + (cfg.generateOnBoot ? "Before Menu" : "Main Menu"),
                 "Main Menu (safe): builds overlays after startup with a progress bar.\nBefore Menu (unsafe): builds during boot and may freeze startup if uncached.",
                 b -> { cfg.generateOnBoot = !cfg.generateOnBoot; cfg.save(); init(); });
+        tx0 += b6 + 4;
 
-        tipBtn(554, topY, 64, 18,
-                "Rebuild",
-                "Clear cached overlay packs and reload Minecraft resources.",
+        tipBtn(tx0, topY, b7, 18,
+                "Save & Apply",
+                "Save settings, clear cached overlays, and reload resource packs now.",
                 b -> { cfg.save(); AutoCTMPackGenerator.clearCache(); Minecraft.getInstance().reloadResourcePacks(); });
 
-        tipBtn(this.width - 66, topY, 52, 18,
+        tipBtn(this.width - 14 - doneW, topY, doneW, 18,
                 "Done",
                 "Save settings and return.",
                 b -> this.onClose());
@@ -196,7 +214,7 @@ public class AutoCTMScreen extends Screen {
         if (rules == null) return;
 
         int listX = 14;
-        int listW = Math.min(196, this.width / 2 - 20);
+        int listW = Math.min(200, Math.max(150, this.width / 4));
         searchBox = new EditBox(this.font, listX, 48, listW, 18, Component.literal("Search blocks"));
         searchBox.setHint(Component.literal("Search blocks (e.g. brick, modid:)..."));
         searchBox.setValue(searchQuery);
@@ -245,13 +263,52 @@ public class AutoCTMScreen extends Screen {
 
         if (displayBlocks.isEmpty()) return;
 
-        int rx = listX + listW + 16;
+        int rx = listX + listW + 14;
+        int rightW = Math.max(330, this.width - rx - 14);
         AutoCTMRules.BlockRule sel = displayBlocks.get(Math.min(selectedIdx, displayBlocks.size() - 1));
         boolean selDisabled = cfg.disabledBlocks.contains(sel.block());
-        int cy = 48 + AutoCTMPreviewRenderer.HEIGHT + 14;
 
-        // Section 1: Selected block controls
-        tipBtn(rx, cy + 12, 92, 18,
+        // Top-right 2x2 Preview & Pair controls
+        AutoCTMRules.BlockRule[] trio = getTrio();
+        String pairKey = trio[0].block() + "->" + trio[1].block();
+        boolean pairOff = cfg.disabledPairs.contains(pairKey);
+        int pBtnW = Math.min(92, Math.max(64, (rightW - AutoCTMPreviewRenderer.WIDTH - 120) / 2));
+        int pGridX = rx + rightW - (pBtnW * 2 + 4) - 6;
+        if (pGridX >= rx + AutoCTMPreviewRenderer.WIDTH + 90) {
+            tipBtn(pGridX, 66, pBtnW, 18,
+                    "Next Target",
+                    "Cycle which target blocks (B and C) are shown in the 3D preview.",
+                    b -> { targetBIdx++; targetCIdx++; refreshPreviewTexture(); init(); });
+            tipBtn(pGridX + pBtnW + 4, 66, pBtnW, 18,
+                    previewSupported ? "Floor: ON" : "Floor: OFF",
+                    "Toggle supporting ground blocks under the preview cluster.",
+                    b -> { previewSupported = !previewSupported; refreshPreviewTexture(); init(); });
+            tipBtn(pGridX, 88, pBtnW, 18,
+                    "Pair A->B: " + (pairOff ? "OFF" : "ON"),
+                    "Enable or disable just this specific A -> B overlay pair.",
+                    b -> {
+                        if (pairOff) cfg.disabledPairs.remove(pairKey);
+                        else cfg.disabledPairs.add(pairKey);
+                        cfg.save();
+                        AutoCTMPackGenerator.clearCache();
+                        reloadRulePreview();
+                        init();
+                    });
+            tipBtn(pGridX + pBtnW + 4, 88, pBtnW, 18,
+                    "Reset Cam",
+                    "Reset the 3D preview camera back to default isometric angle.",
+                    b -> { previewYaw = 45.0; previewPitch = 35.26; refreshPreviewTexture(); });
+        }
+
+        // Bottom-right horizontal 2-column split
+        int cy = 48 + AutoCTMPreviewRenderer.HEIGHT + 12;
+        int colW = (rightW - 22) / 2;
+        int halfW = (colW - 4) / 2;
+        int col1X = rx + 4;
+        int col2X = col1X + colW + 14;
+
+        // Left column: Selected Block + Reach slider + Preset/Export
+        tipBtn(col1X, cy + 16, halfW, 18,
                 selDisabled ? "Block: OFF" : "Block: ON",
                 "Enable or disable all overlays for this block.",
                 b -> {
@@ -268,29 +325,7 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        tipBtn(rx + 96, cy + 12, 70, 18,
-                "Priority -",
-                "Lower this block's priority so other blocks overlay onto it instead.",
-                b -> {
-                    cfg.priorityOverrides.put(sel.block(), sel.priority() - 10);
-                    cfg.save();
-                    AutoCTMPackGenerator.clearCache();
-                    reloadRulePreview();
-                    init();
-                });
-
-        tipBtn(rx + 170, cy + 12, 70, 18,
-                "Priority +",
-                "Raise this block's priority so it overlays onto more blocks.",
-                b -> {
-                    cfg.priorityOverrides.put(sel.block(), sel.priority() + 10);
-                    cfg.save();
-                    AutoCTMPackGenerator.clearCache();
-                    reloadRulePreview();
-                    init();
-                });
-
-        tipBtn(rx + 244, cy + 12, 80, 18,
+        tipBtn(col1X + halfW + 4, cy + 16, halfW, 18,
                 "Reset",
                 "Clear all custom priority, style, and pair overrides for this block.",
                 b -> {
@@ -305,105 +340,30 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        // Section 2: Preview & Pair overrides
-        AutoCTMRules.BlockRule[] trio = getTrio();
-        String pairKey = trio[0].block() + "->" + trio[1].block();
-        boolean pairOff = cfg.disabledPairs.contains(pairKey);
-
-        tipBtn(rx, cy + 44, 86, 18,
-                "Next Target",
-                "Cycle which target blocks (B and C) are shown in the 3D preview.",
-                b -> { targetBIdx++; targetCIdx++; refreshPreviewTexture(); init(); });
-
-        tipBtn(rx + 90, cy + 44, 72, 18,
-                previewSupported ? "Floor: ON" : "Floor: OFF",
-                "Toggle supporting ground blocks under the preview cluster.",
-                b -> { previewSupported = !previewSupported; refreshPreviewTexture(); init(); });
-
-        tipBtn(rx + 166, cy + 44, 84, 18,
-                "Pair A->B: " + (pairOff ? "OFF" : "ON"),
-                "Enable or disable just this specific A -> B overlay pair.",
+        tipBtn(col1X, cy + 38, halfW, 18,
+                "Priority -",
+                "Lower this block's priority so other blocks overlay onto it instead.",
                 b -> {
-                    if (pairOff) cfg.disabledPairs.remove(pairKey);
-                    else cfg.disabledPairs.add(pairKey);
+                    cfg.priorityOverrides.put(sel.block(), sel.priority() - 10);
                     cfg.save();
                     AutoCTMPackGenerator.clearCache();
                     reloadRulePreview();
                     init();
                 });
 
-        tipBtn(rx + 254, cy + 44, 70, 18,
-                "Reset Cam",
-                "Reset the 3D preview camera back to default isometric angle.",
-                b -> { previewYaw = 45.0; previewPitch = 35.26; refreshPreviewTexture(); });
-
-        // Section 3: Overlay styles & global rules
-        final String[] styles = {
-                "rug_fringe", "wool_weave", "clustered",
-                "powder_scatter", "sand", "scatter",
-                "organic_overhang", "veins", "stone_chip",
-                "brick_large", "brick_small", "plank_stagger"
-        };
-        tipBtn(rx, cy + 76, 134, 18,
-                "Block Style: " + sel.archetype(),
-                "Cycle the overlay edge pattern used for this specific block.",
+        tipBtn(col1X + halfW + 4, cy + 38, halfW, 18,
+                "Priority +",
+                "Raise this block's priority so it overlays onto more blocks.",
                 b -> {
-                    int cur = 0;
-                    for (int i = 0; i < styles.length; i++) {
-                        if (styles[i].equals(sel.archetype())) { cur = i; break; }
-                    }
-                    cfg.archetypeOverrides.put(sel.block(), styles[(cur + 1) % styles.length]);
+                    cfg.priorityOverrides.put(sel.block(), sel.priority() + 10);
                     cfg.save();
                     AutoCTMPackGenerator.clearCache();
                     reloadRulePreview();
                     init();
                 });
 
-        final String[] woolStyles = {"rug_fringe", "wool_weave", "clustered"};
-        tipBtn(rx + 138, cy + 76, 120, 18,
-                "Wool: " + cfg.woolStyle,
-                "Global edge style for all wool blocks (rug fringe, weave, or plush).",
-                b -> {
-                    int cur = 0;
-                    for (int i = 0; i < woolStyles.length; i++) {
-                        if (woolStyles[i].equals(cfg.woolStyle)) { cur = i; break; }
-                    }
-                    cfg.woolStyle = woolStyles[(cur + 1) % woolStyles.length];
-                    cfg.save();
-                    AutoCTMPackGenerator.clearCache();
-                    reloadRulePreview();
-                    init();
-                });
-
-        final String[] sandStyles = {"powder_scatter", "sand", "scatter"};
-        tipBtn(rx, cy + 98, 134, 18,
-                "Powder: " + cfg.sandStyle,
-                "Global edge style for all concrete powder blocks.",
-                b -> {
-                    int cur = 0;
-                    for (int i = 0; i < sandStyles.length; i++) {
-                        if (sandStyles[i].equals(cfg.sandStyle)) { cur = i; break; }
-                    }
-                    cfg.sandStyle = sandStyles[(cur + 1) % sandStyles.length];
-                    cfg.save();
-                    AutoCTMPackGenerator.clearCache();
-                    reloadRulePreview();
-                    init();
-                });
-
-        tipBtn(rx + 138, cy + 98, 186, 18,
-                "Slabs/Stairs: " + (cfg.enableSlabsAndStairs ? "ON" : "OFF"),
-                "Allow full blocks to overlay onto matching slabs and stairs.",
-                b -> {
-                    cfg.enableSlabsAndStairs = !cfg.enableSlabsAndStairs;
-                    cfg.save();
-                    AutoCTMPackGenerator.clearCache();
-                    reloadRulePreview();
-                    init();
-                });
-
-        double normDist = Math.max(0.0, Math.min(1.0, (cfg.overlayDistance - 0.4) / 1.6));
-        AbstractSliderButton distSlider = new AbstractSliderButton(rx, cy + 120, 194, 18,
+        double normDist = Math.max(0.0, Math.min(1.0, (cfg.overlayDistance - 0.4) / 3.1));
+        AbstractSliderButton distSlider = new AbstractSliderButton(col1X, cy + 60, colW, 18,
                 Component.literal(String.format("Reach: %.2fx", cfg.overlayDistance)), normDist) {
             private long lastPreviewMs = 0L;
 
@@ -414,7 +374,7 @@ public class AutoCTMScreen extends Screen {
 
             @Override
             protected void applyValue() {
-                double raw = 0.4 + this.value * 1.6;
+                double raw = 0.4 + this.value * 3.1;
                 double snapped = Math.round(raw * 20.0) / 20.0;
                 if (snapped != cfg.overlayDistance) {
                     cfg.overlayDistance = snapped;
@@ -434,10 +394,10 @@ public class AutoCTMScreen extends Screen {
                 refreshPreviewTexture();
             }
         };
-        distSlider.setTooltip(Tooltip.create(Component.literal("Adjust how far overlays reach across adjacent blocks (0.40x to 2.00x).")));
+        distSlider.setTooltip(Tooltip.create(Component.literal("Adjust how far overlays reach across adjacent blocks (0.40x to 3.50x).")));
         addRenderableWidget(distSlider);
 
-        tipBtn(rx + 198, cy + 120, 62, 18,
+        tipBtn(col1X, cy + 82, halfW, 18,
                 currentPresetName(),
                 "1-click style preset: cycles Subtle (0.65x), Default (1.00x), and Overgrown (1.55x).",
                 b -> {
@@ -464,23 +424,118 @@ public class AutoCTMScreen extends Screen {
                     init();
                 });
 
-        tipBtn(rx + 264, cy + 120, 60, 18,
+        tipBtn(col1X + halfW + 4, cy + 82, halfW, 18,
                 "Export",
-                "Export the generated Continuity pack to .minecraft/resourcepacks/AutoCTM-Export.zip.",
+                "Export the generated pack to .minecraft/resourcepacks/AutoCTM-Export.zip.",
                 b -> {
                     java.nio.file.Path out = AutoCTMPackGenerator.exportLatestPack();
                     exportNotice = out != null
                             ? "Exported: resourcepacks/" + out.getFileName()
-                            : "Build overlays first (click Rebuild or return to Title Screen).";
+                            : "Build overlays first (click Save & Apply or return to Title Screen).";
                     exportNoticeUntil = System.currentTimeMillis() + 4500L;
+                });
+
+        // Right column: Overlay Styles & Global Options
+        final String[] styles = {
+                "rug_fringe", "wool_weave", "clustered",
+                "powder_scatter", "sand", "scatter",
+                "organic_overhang", "veins", "stone_chip",
+                "brick_large", "brick_small", "plank_stagger"
+        };
+        tipBtn(col2X, cy + 16, halfW, 18,
+                "Style: " + sel.archetype(),
+                "Cycle the overlay edge pattern used for this specific block.",
+                b -> {
+                    int cur = 0;
+                    for (int i = 0; i < styles.length; i++) {
+                        if (styles[i].equals(sel.archetype())) { cur = i; break; }
+                    }
+                    cfg.archetypeOverrides.put(sel.block(), styles[(cur + 1) % styles.length]);
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                });
+
+        final String[] woolStyles = {"rug_fringe", "wool_weave", "clustered"};
+        tipBtn(col2X + halfW + 4, cy + 16, halfW, 18,
+                "Wool: " + cfg.woolStyle,
+                "Global edge style for all wool & carpet blocks.",
+                b -> {
+                    int cur = 0;
+                    for (int i = 0; i < woolStyles.length; i++) {
+                        if (woolStyles[i].equals(cfg.woolStyle)) { cur = i; break; }
+                    }
+                    cfg.woolStyle = woolStyles[(cur + 1) % woolStyles.length];
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                });
+
+        final String[] sandStyles = {"powder_scatter", "sand", "scatter"};
+        tipBtn(col2X, cy + 38, halfW, 18,
+                "Powder: " + cfg.sandStyle,
+                "Global edge style for all concrete powder blocks.",
+                b -> {
+                    int cur = 0;
+                    for (int i = 0; i < sandStyles.length; i++) {
+                        if (sandStyles[i].equals(cfg.sandStyle)) { cur = i; break; }
+                    }
+                    cfg.sandStyle = sandStyles[(cur + 1) % sandStyles.length];
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                });
+
+        tipBtn(col2X + halfW + 4, cy + 38, halfW, 18,
+                "Slabs/Stairs: " + (cfg.enableSlabsAndStairs ? "ON" : "OFF"),
+                "Allow full blocks to overlay onto matching slabs and stairs.",
+                b -> {
+                    cfg.enableSlabsAndStairs = !cfg.enableSlabsAndStairs;
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                });
+
+        tipBtn(col2X, cy + 60, halfW, 18,
+                "Auto-Mod: " + (cfg.autoDiscoverModded ? "ON" : "OFF"),
+                "Automatically discover solid modded blocks by SoundType and ID.",
+                b -> {
+                    cfg.autoDiscoverModded = !cfg.autoDiscoverModded;
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    reloadRulePreview();
+                    init();
+                });
+
+        tipBtn(col2X + halfW + 4, cy + 60, halfW, 18,
+                "Respect CTM: " + (cfg.respectExistingCtm ? "ON" : "OFF"),
+                "Skip blocks already styled by hand-drawn CTM or Fusion packs.",
+                b -> {
+                    cfg.respectExistingCtm = !cfg.respectExistingCtm;
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    init();
+                });
+
+        tipBtn(col2X, cy + 82, colW, 18,
+                "Save & Apply Overlays",
+                "Save all changes, clear cached packs, and reload resources immediately.",
+                b -> {
+                    cfg.save();
+                    AutoCTMPackGenerator.clearCache();
+                    Minecraft.getInstance().reloadResourcePacks();
                 });
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!showPacksTab && rules != null && !displayBlocks.isEmpty()) {
-            int listW = Math.min(196, this.width / 2 - 20);
-            int rx = 14 + listW + 16;
+            int listW = Math.min(200, Math.max(150, this.width / 4));
+            int rx = 14 + listW + 14;
             int py = 48;
             if (event.x() >= rx && event.x() <= rx + AutoCTMPreviewRenderer.WIDTH
                     && event.y() >= py && event.y() <= py + AutoCTMPreviewRenderer.HEIGHT) {
@@ -522,9 +577,10 @@ public class AutoCTMScreen extends Screen {
                 init();
                 return true;
             } else if (!displayBlocks.isEmpty()) {
-                int listW = Math.min(196, this.width / 2 - 20);
+                int listW = Math.min(200, Math.max(150, this.width / 4));
+                int blockRows = Math.max(4, (this.height - 114) / 21);
                 if (mouseX <= 14 + listW + 8) {
-                    int maxOff = Math.max(0, displayBlocks.size() - rows);
+                    int maxOff = Math.max(0, displayBlocks.size() - blockRows);
                     scrollOffset = Math.max(0, Math.min(maxOff, scrollOffset + step));
                     init();
                     return true;
@@ -564,15 +620,17 @@ public class AutoCTMScreen extends Screen {
         if (showPacksTab) {
             drawPanel(gfx, listX, listY, this.width - 28, listH);
         } else {
-            int listW = Math.min(196, this.width / 2 - 20);
+            int listW = Math.min(200, Math.max(150, this.width / 4));
             int blockRows = Math.max(4, (this.height - 114) / 21);
+            int listBottom = 70 + blockRows * 21 + 26;
             drawPanel(gfx, listX, 70, listW, blockRows * 21 + 6);
 
-            int rx = listX + listW + 16;
-            int rightW = Math.max(326, this.width - rx - 14);
+            int rx = listX + listW + 14;
+            int rightW = Math.max(330, this.width - rx - 14);
             drawPanel(gfx, rx - 4, listY - 2, rightW + 4, AutoCTMPreviewRenderer.HEIGHT + 6);
             int cy = listY + AutoCTMPreviewRenderer.HEIGHT + 10;
-            drawPanel(gfx, rx - 4, cy, rightW + 4, 146);
+            int botH = Math.max(116, listBottom - cy);
+            drawPanel(gfx, rx - 4, cy, rightW + 4, botH);
         }
     }
 
@@ -593,8 +651,9 @@ public class AutoCTMScreen extends Screen {
 
         if (showPacksTab) {
             int total = AutoCTMPackGenerator.getLastSeenPackIds().size();
+            int maxPackOff = Math.max(0, total - rows);
             int pages = Math.max(1, (total + rows - 1) / rows);
-            int curPage = Math.min(pages, (packScroll / rows) + 1);
+            int curPage = (packScroll >= maxPackOff) ? pages : Math.min(pages, (packScroll / rows) + 1);
             gfx.text(this.font, "Page " + curPage + "/" + pages, 134, navY, 0xFFCCCCCC);
             return;
         }
@@ -603,16 +662,18 @@ public class AutoCTMScreen extends Screen {
             int blockRows = Math.max(4, (this.height - 114) / 21);
             int bNavY = 70 + blockRows * 21 + 12;
             int total = displayBlocks.size();
+            int maxOff = Math.max(0, total - blockRows);
             int pages = Math.max(1, (total + blockRows - 1) / blockRows);
-            int curPage = Math.min(pages, (scrollOffset / blockRows) + 1);
+            int curPage = (scrollOffset >= maxOff) ? pages : Math.min(pages, (scrollOffset / blockRows) + 1);
             gfx.text(this.font, "Page " + curPage + "/" + pages, 128, bNavY, 0xFFCCCCCC);
             if (displayBlocks.isEmpty()) {
                 gfx.text(this.font, "No matching blocks", 24, 82, 0xFF9AA3B2);
                 return;
             }
 
-            int listW = Math.min(196, this.width / 2 - 20);
-            int rx = 14 + listW + 16;
+            int listW = Math.min(200, Math.max(150, this.width / 4));
+            int rx = 14 + listW + 14;
+            int rightW = Math.max(330, this.width - rx - 14);
             AutoCTMRules.BlockRule[] trio = getTrio();
 
             gfx.blit(
@@ -632,10 +693,18 @@ public class AutoCTMScreen extends Screen {
                 gfx.text(this.font, "Faces: " + (trio[0].faces() == null ? "all" : trio[0].faces()), tx, 130, 0xFFB5BCCB);
             }
 
-            int cy = 48 + AutoCTMPreviewRenderer.HEIGHT + 14;
-            gfx.text(this.font, "Selected Block", rx, cy + 2, 0xFFD0D7E2);
-            gfx.text(this.font, "Preview & Pair", rx, cy + 34, 0xFFD0D7E2);
-            gfx.text(this.font, "Overlay Styles", rx, cy + 66, 0xFFD0D7E2);
+            int pBtnW = Math.min(92, Math.max(64, (rightW - AutoCTMPreviewRenderer.WIDTH - 120) / 2));
+            int pGridX = rx + rightW - (pBtnW * 2 + 4) - 6;
+            if (pGridX >= rx + AutoCTMPreviewRenderer.WIDTH + 90) {
+                gfx.text(this.font, "Preview & Pair", pGridX, 54, 0xFFD0D7E2);
+            }
+
+            int cy = 48 + AutoCTMPreviewRenderer.HEIGHT + 12;
+            int colW = (rightW - 22) / 2;
+            int col1X = rx + 4;
+            int col2X = col1X + colW + 14;
+            gfx.text(this.font, "Selected Block", col1X, cy + 4, 0xFFD0D7E2);
+            gfx.text(this.font, "Overlay Styles & Global", col2X, cy + 4, 0xFFD0D7E2);
         }
     }
 }
