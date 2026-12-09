@@ -516,15 +516,15 @@ public final class AutoCTMMaskLibrary {
     public static NativeImage generateCompactLogEndTile(NativeImage src, int tileIdx) {
         int w = src.getWidth();
         int rim = Math.max(2, (int) Math.round(2.0 * (w / 16.0)));
+        int coreMin = Math.min(w / 2 - 1, rim + Math.max(2, w / 8));
+        int coreMax = w - coreMin - 1;
         NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
         for (int y = 0; y < w; y++) {
             boolean onT = y < rim, onB = y >= w - rim;
-            int sy = y < rim ? (2 * rim - 1 - y) : (y >= w - rim ? (2 * (w - rim) - 1 - y) : y);
-            sy = Math.max(rim, Math.min(w - rim - 1, sy));
+            int sy = Math.max(coreMin, Math.min(coreMax, y));
             for (int x = 0; x < w; x++) {
                 boolean onL = x < rim, onR = x >= w - rim;
-                int sx = x < rim ? (2 * rim - 1 - x) : (x >= w - rim ? (2 * (w - rim) - 1 - x) : x);
-                sx = Math.max(rim, Math.min(w - rim - 1, sx));
+                int sx = Math.max(coreMin, Math.min(coreMax, x));
                 boolean keepBorder = switch (tileIdx) {
                     case 0 -> onL || onR || onT || onB;
                     case 2 -> onT || onB;

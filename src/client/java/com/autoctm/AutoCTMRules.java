@@ -52,12 +52,20 @@ public final class AutoCTMRules {
             new TagDefaults(AutoCTMTags.ARCHETYPE_SAND, "sand", "terrain", 70, "all"),
             new TagDefaults(AutoCTMTags.ARCHETYPE_STONE, "stone", "terrain", 40, "all"),
             new TagDefaults(AutoCTMTags.ARCHETYPE_DIRT, "dirt", "terrain", 55, "all"),
-            new TagDefaults(AutoCTMTags.ARCHETYPE_ORGANIC, "organic", "terrain", 50, "all"),
-            new TagDefaults(AutoCTMTags.ARCHETYPE_BRICK, "brick", "bricks", 50, "all"),
-            new TagDefaults(AutoCTMTags.ARCHETYPE_PLANKS, "planks", "planks", 50, "all"),
-            new TagDefaults(AutoCTMTags.TERRAIN, "organic", "terrain", 50, "all"),
-            new TagDefaults(AutoCTMTags.BRICKS, "brick", "bricks", 50, "all"),
-            new TagDefaults(AutoCTMTags.PLANKS, "planks", "planks", 50, "all")
+            new TagDefaults(AutoCTMTags.ARCHETYPE_ORGANIC, "organic_overhang", "terrain", 50, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_BRICK, "brick_large", "bricks", 50, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_PLANKS, "plank_stagger", "planks", 50, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_RUG_FRINGE, "rug_fringe", "wool", 500, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_POWDER_SCATTER, "powder_scatter", "terrain", 520, "all"),
+            new TagDefaults(AutoCTMTags.WOOL, "rug_fringe", "wool", 500, "all"),
+            new TagDefaults(AutoCTMTags.COPPER, "organic_overhang", "copper", 200, "all"),
+            new TagDefaults(AutoCTMTags.LOGS, "organic_overhang", "logs", 500, "north south east west"),
+            new TagDefaults(AutoCTMTags.STRIPPED_LOGS, "organic_overhang", "logs", 200, "all"),
+            new TagDefaults(AutoCTMTags.TERRACOTTA, "clustered", "terrain", 190, "all"),
+            new TagDefaults(AutoCTMTags.CONCRETE_POWDER, "powder_scatter", "terrain", 520, "all"),
+            new TagDefaults(AutoCTMTags.TERRAIN, "organic_overhang", "terrain", 50, "all"),
+            new TagDefaults(AutoCTMTags.BRICKS, "brick_large", "bricks", 50, "all"),
+            new TagDefaults(AutoCTMTags.PLANKS, "plank_stagger", "planks", 50, "all")
     );
 
     public final List<BlockRule> blocks;
