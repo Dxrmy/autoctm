@@ -251,7 +251,7 @@ public final class AutoCTMMaskLibrary {
                     mask[i] = baseCrust || tendril || (isCornerOnly && dist[i] < 2.2f && (scores[i] >= p66 || dist[i] < 1.3f));
                 }
             }
-        } else if ("overhang".equals(archetype)) {
+        } else if ("overhang".equals(archetype) || "organic_overhang".equals(archetype)) {
             darkenRim = true;
             float[] nWave = smoothNoise(w, 6, seed);
             float[] nStep = clusteredNoise(w, cell2, seed + 19);
@@ -268,19 +268,15 @@ public final class AutoCTMMaskLibrary {
                             : Math.max(envU, envV);
                     int i = y * w + x;
                     if (isCornerOnly) {
-                        mask[i] = dist[i] < 1.5f;
+                        mask[i] = dist[i] < 1.3f;
                     } else if (blockName.contains("snow")) {
                         double drift = 1.5 + 3.0 * env * (0.5 + 0.5 * Math.sin((u + v) * (2.0 * Math.PI / 16.0) + phase));
                         mask[i] = dist[i] < 1.0f || dist[i] < drift;
                     } else {
-                        double tau = 2.0 * Math.PI / 16.0;
-                        double wave = 0.55 * (0.5 + 0.5 * Math.sin(u * tau * 2.0 + v * tau + phase))
-                                + 0.45 * (0.5 + 0.5 * Math.cos(v * tau * 3.0 - u * tau * 1.5 + phase * 0.7));
-                        long iu = (long) Math.floor(u);
-                        long iv = (long) Math.floor(v);
-                        double fine = ((iu * 1973L ^ iv * 9277L ^ (seed & 0xFFFFL) * 26699L) & 0xFFL) / 255.0;
-                        double depth = 1.3 + env * (2.6 * wave + 0.9 * fine);
-                        mask[i] = dist[i] < 1.0f || dist[i] < depth;
+                        double lobe = Math.pow(0.60 * nWave[i] + 0.40 * nStep[i], 1.7);
+                        double depth = 0.8 + 4.0 * env * lobe;
+                        boolean tuft = env > 0.20 && dist[i] < depth + 1.3 && nTuft[i] > 0.60f;
+                        mask[i] = dist[i] < 0.8f || dist[i] < depth || tuft;
                     }
                 }
             }
