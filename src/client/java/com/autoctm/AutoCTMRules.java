@@ -1,10 +1,16 @@
 package com.autoctm;
 
-import com.google.gson.JsonArray;
+import com.autoctm.api.AutoCTMApi;
+import com.autoctm.api.AutoCTMTags;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,6 +41,21 @@ public final class AutoCTMRules {
     ) {}
 
     public record GlassRule(String block, String texture) {}
+
+    private record TagDefaults(TagKey<Block> tag, String archetype, String family, int priority, String faces) {}
+
+    private static final List<TagDefaults> TAG_DEFAULTS = List.of(
+            new TagDefaults(AutoCTMTags.ARCHETYPE_GRASS, "grass", "terrain", 85, "top"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_SAND, "sand", "terrain", 70, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_STONE, "stone", "terrain", 40, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_DIRT, "dirt", "terrain", 55, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_ORGANIC, "organic", "terrain", 50, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_BRICK, "brick", "bricks", 50, "all"),
+            new TagDefaults(AutoCTMTags.ARCHETYPE_PLANKS, "planks", "planks", 50, "all"),
+            new TagDefaults(AutoCTMTags.TERRAIN, "organic", "terrain", 50, "all"),
+            new TagDefaults(AutoCTMTags.BRICKS, "brick", "bricks", 50, "all"),
+            new TagDefaults(AutoCTMTags.PLANKS, "planks", "planks", 50, "all")
+    );
 
     public final List<BlockRule> blocks;
     public final List<GlassRule> glassBlocks;
@@ -68,8 +90,11 @@ public final class AutoCTMRules {
                 }
                 fams.put(famName, allowed);
             }
+            for (Map.Entry<String, Set<String>> e : AutoCTMApi.getFamilyOverlays().entrySet()) {
+                fams.computeIfAbsent(e.getKey(), k -> new HashSet<>()).addAll(e.getValue());
+            }
 
-            List<BlockRule> list = new ArrayList<>();
+            Map<String, BlockRule> byBlock = new LinkedHashMap<>();
             for (JsonElement el : root.getAsJsonArray("blocks")) {
                 JsonObject o = el.getAsJsonObject();
                 Set<String> overFams = null;
@@ -83,16 +108,12 @@ public final class AutoCTMRules {
                     for (JsonElement t : o.getAsJsonArray("allowed_targets")) allowedTargets.add(t.getAsString());
                 }
                 String blkId = o.get("block").getAsString();
-                if (cfg != null && cfg.disabledBlocks.contains(blkId)) continue;
-                int prio = (cfg != null && cfg.priorityOverrides.containsKey(blkId))
-                        ? cfg.priorityOverrides.get(blkId)
-                        : o.get("priority").getAsInt();
-                list.add(new BlockRule(
+                byBlock.put(blkId, new BlockRule(
                         blkId,
                         o.get("texture").getAsString(),
                         o.get("archetype").getAsString(),
                         o.get("family").getAsString(),
-                        prio,
+                        o.get("priority").getAsInt(),
                         o.has("faces") ? o.get("faces").getAsString() : null,
                         o.has("tintIndex") ? o.get("tintIndex").getAsInt() : null,
                         o.has("tintBlock") ? o.get("tintBlock").getAsString() : null,
@@ -103,15 +124,138 @@ public final class AutoCTMRules {
                         allowedTargets
                 ));
             }
-            List<GlassRule> glassList = new ArrayList<>();
+
+            Map<String, GlassRule> glassByBlock = new LinkedHashMap<>();
             if (root.has("connected_glass")) {
                 JsonObject cg = root.getAsJsonObject("connected_glass");
                 for (JsonElement ge : cg.getAsJsonArray("blocks")) {
                     JsonObject go = ge.getAsJsonObject();
-                    glassList.add(new GlassRule(go.get("block").getAsString(), go.get("texture").getAsString()));
+                    String gb = go.get("block").getAsString();
+                    glassByBlock.put(gb, new GlassRule(gb, go.get("texture").getAsString()));
                 }
             }
-            return new AutoCTMRules(list, glassList, fams, raw);
+
+            // grab excluded blocks from tag + api
+            Set<String> excluded = new HashSet<>(AutoCTMApi.getExcludedBlocks());
+            try {
+                for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(AutoCTMTags.EXCLUDED)) {
+                    excluded.add(BuiltInRegistries.BLOCK.getKey(holder.value()).toString());
+                }
+            } catch (Exception ignored) {
+                // tag registry might not be bound yet before world/pack load
+            }
+
+            // pick up blocks added via autoctm tags
+            StringBuilder dynamicFingerprint = new StringBuilder();
+            try {
+                for (TagDefaults td : TAG_DEFAULTS) {
+                    for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(td.tag())) {
+                        String blkId = BuiltInRegistries.BLOCK.getKey(holder.value()).toString();
+                        if (excluded.contains(blkId) || byBlock.containsKey(blkId)) continue;
+                        byBlock.put(blkId, new BlockRule(
+                                blkId,
+                                blkId,
+                                td.archetype(),
+                                td.family(),
+                                td.priority(),
+                                td.faces(),
+                                null,
+                                null,
+                                null,
+                                false,
+                                null,
+                                false,
+                                null
+                        ));
+                        dynamicFingerprint.append(blkId).append(':').append(td.archetype()).append(';');
+                    }
+                }
+                for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(AutoCTMTags.CONNECTED_GLASS)) {
+                    String blkId = BuiltInRegistries.BLOCK.getKey(holder.value()).toString();
+                    if (excluded.contains(blkId) || glassByBlock.containsKey(blkId)) continue;
+                    glassByBlock.put(blkId, new GlassRule(blkId, blkId));
+                    dynamicFingerprint.append("glass:").append(blkId).append(';');
+                }
+            } catch (Exception ignored) {
+                // tag registry not bound yet, skip
+            }
+
+            // apply java api registrations & overrides
+            for (AutoCTMApi.RegisteredBlock rb : AutoCTMApi.getBlockEntries().values()) {
+                if (excluded.contains(rb.blockId())) continue;
+                BlockRule existing = byBlock.get(rb.blockId());
+                if (rb.isOverride() && existing != null) {
+                    byBlock.put(rb.blockId(), new BlockRule(
+                            existing.block(),
+                            rb.texture() != null ? rb.texture() : existing.texture(),
+                            rb.archetype() != null ? rb.archetype() : existing.archetype(),
+                            rb.family() != null ? rb.family() : existing.family(),
+                            rb.priority() != null ? rb.priority() : existing.priority(),
+                            rb.faces() != null ? rb.faces() : existing.faces(),
+                            rb.tintIndex() != null ? rb.tintIndex() : existing.tintIndex(),
+                            rb.tintBlock() != null ? rb.tintBlock() : existing.tintBlock(),
+                            rb.canOverlayFamilies() != null ? rb.canOverlayFamilies() : existing.canOverlayFamilies(),
+                            rb.allowAlpha() != null ? rb.allowAlpha() : existing.allowAlpha(),
+                            rb.sideLipTexture() != null ? rb.sideLipTexture() : existing.sideLipTexture(),
+                            rb.sideLipAllowAlpha() != null ? rb.sideLipAllowAlpha() : existing.sideLipAllowAlpha(),
+                            rb.allowedTargets() != null ? rb.allowedTargets() : existing.allowedTargets()
+                    ));
+                } else {
+                    byBlock.put(rb.blockId(), new BlockRule(
+                            rb.blockId(),
+                            rb.texture() != null ? rb.texture() : rb.blockId(),
+                            rb.archetype() != null ? rb.archetype() : "organic",
+                            rb.family() != null ? rb.family() : "terrain",
+                            rb.priority() != null ? rb.priority() : 50,
+                            rb.faces(),
+                            rb.tintIndex(),
+                            rb.tintBlock(),
+                            rb.canOverlayFamilies(),
+                            rb.allowAlpha() != null && rb.allowAlpha(),
+                            rb.sideLipTexture(),
+                            rb.sideLipAllowAlpha() != null && rb.sideLipAllowAlpha(),
+                            rb.allowedTargets()
+                    ));
+                }
+                dynamicFingerprint.append("api:").append(rb.blockId()).append(':').append(rb.priority()).append(';');
+            }
+
+            for (AutoCTMApi.RegisteredGlass rg : AutoCTMApi.getGlassEntries()) {
+                if (excluded.contains(rg.blockId())) continue;
+                glassByBlock.put(rg.blockId(), new GlassRule(rg.blockId(), rg.texture()));
+                dynamicFingerprint.append("apiglass:").append(rg.blockId()).append(';');
+            }
+
+            // user config always wins last
+            List<BlockRule> finalBlocks = new ArrayList<>();
+            for (BlockRule r : byBlock.values()) {
+                if (excluded.contains(r.block())) continue;
+                if (cfg != null && cfg.disabledBlocks.contains(r.block())) continue;
+                int prio = (cfg != null && cfg.priorityOverrides.containsKey(r.block()))
+                        ? cfg.priorityOverrides.get(r.block())
+                        : r.priority();
+                if (prio != r.priority()) {
+                    finalBlocks.add(new BlockRule(
+                            r.block(), r.texture(), r.archetype(), r.family(), prio,
+                            r.faces(), r.tintIndex(), r.tintBlock(), r.canOverlayFamilies(),
+                            r.allowAlpha(), r.sideLipTexture(), r.sideLipAllowAlpha(), r.allowedTargets()
+                    ));
+                } else {
+                    finalBlocks.add(r);
+                }
+            }
+
+            List<GlassRule> finalGlass = new ArrayList<>();
+            for (GlassRule gr : glassByBlock.values()) {
+                if (excluded.contains(gr.block())) continue;
+                if (cfg != null && cfg.disabledBlocks.contains(gr.block())) continue;
+                finalGlass.add(gr);
+            }
+
+            ByteArrayOutputStream combinedBytes = new ByteArrayOutputStream(raw.length + dynamicFingerprint.length());
+            combinedBytes.write(raw);
+            combinedBytes.write(dynamicFingerprint.toString().getBytes(StandardCharsets.UTF_8));
+            return new AutoCTMRules(finalBlocks, finalGlass, fams, combinedBytes.toByteArray());
         }
     }
 

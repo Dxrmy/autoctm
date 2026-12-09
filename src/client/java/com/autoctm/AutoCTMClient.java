@@ -1,6 +1,9 @@
 package com.autoctm;
 
+import com.autoctm.api.AutoCTMApi;
+import com.autoctm.api.AutoCTMPlugin;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,6 +13,14 @@ public class AutoCTMClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("AutoCTM initialized — procedural Continuity overlays will generate on resource reload.");
+        var plugins = FabricLoader.getInstance().getEntrypoints("autoctm", AutoCTMPlugin.class);
+        for (AutoCTMPlugin plugin : plugins) {
+            try {
+                plugin.register(AutoCTMApi.registrar());
+            } catch (Exception e) {
+                LOGGER.error("Failed to invoke AutoCTMPlugin entrypoint {}", plugin.getClass().getName(), e);
+            }
+        }
+        LOGGER.info("autoctm ready ({} plugin(s)), overlays will build on resource reload.", plugins.size());
     }
 }
