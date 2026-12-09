@@ -31,12 +31,12 @@
 <div align="center">
   <h2>What It Does</h2>
   <p>
-    <b>Organic Overgrowth &amp; Drifts</b>: grass, snowy grass, moss, pale moss, snow, mycelium, podzol, and nylium.<br>
+    <b>Organic Overgrowth &amp; Drifts</b>: grass, snowy grass, moss, pale moss, snow, mycelium, podzol, nylium, and copper oxidation stages.<br>
     <b>Creeping Veins</b>: sculk tendrils and glowing magma veins.<br>
-    <b>Clustered Ground</b>: dirt, mud, sand, gravel, and clay without the 1px static noise.<br>
-    <b>Smart Architecture</b>: auto-detected brick, tile, chipped stone, and staggered wood plank seams.<br>
+    <b>Clustered Ground &amp; Powder</b>: dirt, mud, muddy roots, sand, suspicious sand/gravel, clay, terracotta, and concrete powder.<br>
+    <b>Wool Rugs &amp; Smart Architecture</b>: wool rug fringes over wood planks, brick/tile/stone seams, staggered planks, plus slab &amp; stair targets.<br>
     <b>Connected Glass</b>: seamless glass blocks &amp; panes with optional color harmony and cross-color gradients.<br>
-    <b>In-Game Mod Menu</b>: live 3+ block isometric previewer, per-block priority &amp; regen, animations, and pack exclusions.
+    <b>In-Game Mod Menu</b>: live 3+ block isometric previewer, per-block priority, style toggles (`rug_fringe`, `wool_weave`, `powder_scatter`, etc.), regen, and pack exclusions.
   </p>
 </div>
 
@@ -56,6 +56,17 @@
 <div align="center">
   <img width="100%" src="docs/divider.png" alt="divider">
 </div>
+
+<details>
+<summary><strong>Developer API &amp; Block Tags</strong></summary>
+
+- **Zero-dependency block tags (`AutoCTMTags`):** add your mod's blocks to `data/autoctm/tags/block/*.json`:
+  - Families: `autoctm:terrain`, `autoctm:bricks`, `autoctm:planks`, `autoctm:connected_glass`
+  - Archetypes: `autoctm:archetypes/grass`, `sand`, `stone`, `dirt`, `organic`, `brick`, `planks`
+  - Exclusions: `autoctm:excluded`
+- **Java API (`AutoCTMApi` / `AutoCTMPlugin`):** register custom blocks, connected glass, family overlays, or per-block overrides (`.priority(...)`, `.allowedTargets(...)`, `.canOverlayFamilies(...)`, `.faces(...)`, `.tintBlock(...)`) via `AutoCTMApi` or the `"autoctm"` entrypoint in `fabric.mod.json`.
+
+</details>
 
 <details>
 <summary><strong>Technical Details &amp; Building from Source</strong></summary>

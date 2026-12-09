@@ -13,6 +13,7 @@ public class AutoCTMScreen extends Screen {
     private final Screen parent;
     private final AutoCTMConfig cfg = AutoCTMConfig.get();
     private AutoCTMRules rules;
+    private List<AutoCTMRules.BlockRule> displayBlocks = List.of();
     private Map<String, List<AutoCTMRules.BlockRule>> targetsMap;
     private int selectedIdx = 0;
     private int targetBIdx = 0;
@@ -32,6 +33,7 @@ public class AutoCTMScreen extends Screen {
     private void reloadRulePreview() {
         try {
             this.rules = AutoCTMRules.loadWithConfig(cfg);
+            this.displayBlocks = rules.blocks.stream().filter(r -> !r.targetOnly()).toList();
             this.targetsMap = rules.computeTargets();
             refreshPreviewTexture();
         } catch (Exception e) {
@@ -40,7 +42,7 @@ public class AutoCTMScreen extends Screen {
     }
 
     private AutoCTMRules.BlockRule[] getTrio() {
-        AutoCTMRules.BlockRule a = rules.blocks.get(Math.min(selectedIdx, rules.blocks.size() - 1));
+        AutoCTMRules.BlockRule a = displayBlocks.get(Math.min(selectedIdx, displayBlocks.size() - 1));
         List<AutoCTMRules.BlockRule> targs = targetsMap.getOrDefault(a.block(), List.of());
         AutoCTMRules.BlockRule b = !targs.isEmpty() ? targs.get(targetBIdx % targs.size()) : a;
         List<AutoCTMRules.BlockRule> targsB = targetsMap.getOrDefault(b.block(), targs);
@@ -49,7 +51,7 @@ public class AutoCTMScreen extends Screen {
     }
 
     private void refreshPreviewTexture() {
-        if (rules == null || rules.blocks.isEmpty()) return;
+        if (rules == null || displayBlocks.isEmpty()) return;
         AutoCTMRules.BlockRule[] trio = getTrio();
         boolean ab = targetsMap.getOrDefault(trio[0].block(), List.of()).stream().anyMatch(r -> r.block().equals(trio[1].block()));
         boolean bc = targetsMap.getOrDefault(trio[1].block(), List.of()).stream().anyMatch(r -> r.block().equals(trio[2].block()));
@@ -151,15 +153,15 @@ public class AutoCTMScreen extends Screen {
             return;
         }
 
-        if (rules == null || rules.blocks.isEmpty()) return;
+        if (rules == null || displayBlocks.isEmpty()) return;
 
         int listX = 14;
         int listY = 56;
         int listW = Math.min(200, this.width / 2 - 20);
         for (int r = 0; r < ROWS_VISIBLE; r++) {
             int idx = scrollOffset + r;
-            if (idx >= rules.blocks.size()) break;
-            AutoCTMRules.BlockRule br = rules.blocks.get(idx);
+            if (idx >= displayBlocks.size()) break;
+            AutoCTMRules.BlockRule br = displayBlocks.get(idx);
             String shortName = br.block().replace("minecraft:", "");
             boolean dis = cfg.disabledBlocks.contains(br.block());
             String label = (idx == selectedIdx ? "> " : "") + shortName + " [" + br.priority() + "]" + (dis ? " (OFF)" : "");
@@ -181,14 +183,14 @@ public class AutoCTMScreen extends Screen {
         }).bounds(listX, listY + ROWS_VISIBLE * 21 + 4, 40, 18).build());
 
         addRenderableWidget(Button.builder(Component.literal("▼"), b -> {
-            if (scrollOffset + ROWS_VISIBLE < rules.blocks.size()) {
-                scrollOffset = Math.min(rules.blocks.size() - ROWS_VISIBLE, scrollOffset + 4);
+            if (scrollOffset + ROWS_VISIBLE < displayBlocks.size()) {
+                scrollOffset = Math.min(displayBlocks.size() - ROWS_VISIBLE, scrollOffset + 4);
                 init();
             }
         }).bounds(listX + 46, listY + ROWS_VISIBLE * 21 + 4, 40, 18).build());
 
         int rx = listX + listW + 16;
-        AutoCTMRules.BlockRule sel = rules.blocks.get(Math.min(selectedIdx, rules.blocks.size() - 1));
+        AutoCTMRules.BlockRule sel = displayBlocks.get(Math.min(selectedIdx, displayBlocks.size() - 1));
         boolean selDisabled = cfg.disabledBlocks.contains(sel.block());
 
         addRenderableWidget(Button.builder(
