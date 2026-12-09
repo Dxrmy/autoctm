@@ -11,18 +11,25 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.zip.CRC32;
+import java.util.zip.Deflater;
+import java.util.zip.DeflaterOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -40,6 +47,7 @@ public final class AutoCTMPackGenerator {
     private static volatile AutoCTMRules pendingRules;
     private static volatile AutoCTMConfig pendingCfg;
     private static volatile Path pendingZipPath;
+    private static volatile Path lastGeneratedZipPath;
 
     private AutoCTMPackGenerator() {}
 
@@ -81,6 +89,7 @@ public final class AutoCTMPackGenerator {
         Thread t = new Thread(() -> {
             try {
                 buildPackZip(packs, rules, cfg, zipPath);
+                lastGeneratedZipPath = zipPath;
                 allowBlockingBuild = true;
                 pendingZipPath = null;
                 statusText = "AutoCTM: Applying overlays...";
@@ -140,6 +149,7 @@ public final class AutoCTMPackGenerator {
                 }
                 buildPackZip(filteredPacks, rules, cfg, zipPath);
             }
+            lastGeneratedZipPath = zipPath;
 
             PackLocationInfo info = new PackLocationInfo(
                     PACK_ID,
@@ -154,10 +164,43 @@ public final class AutoCTMPackGenerator {
         }
     }
 
+    public static Path exportLatestPack() {
+        Path src = lastGeneratedZipPath;
+        if (src == null || !Files.isRegularFile(src)) {
+            return null;
+        }
+        try {
+            Path rpDir = FabricLoader.getInstance().getGameDir().resolve("resourcepacks");
+            Files.createDirectories(rpDir);
+            Path out = rpDir.resolve("AutoCTM-Export.zip");
+            Files.copy(src, out, StandardCopyOption.REPLACE_EXISTING);
+            return out;
+        } catch (IOException e) {
+            AutoCTMClient.LOGGER.error("Failed to export AutoCTM resource pack", e);
+            return null;
+        }
+    }
+
+    private static final int[][] FUSION_OVERLAY_POS = {
+            {0, 0}, {1, 0}, {2, 0}, {3, 0}, {5, 0}, {4, 0}, {5, 1}, {0, 1},
+            {4, 1}, {2, 1}, {3, 2}, {5, 2}, {3, 1}, {4, 2}, {0, 2}, {1, 2}, {2, 2}
+    };
+
+    private static boolean isModLoaded(String id) {
+        return FabricLoader.getInstance().isModLoaded(id);
+    }
+
+    private static boolean useFusionEngine() {
+        return isModLoaded("fusion")
+                && !isModLoaded("continuity")
+                && !isModLoaded("neocontinuity")
+                && !isModLoaded("optifabric");
+    }
+
     private static String computeCacheKey(List<PackResources> packs, byte[] rulesBytes, AutoCTMConfig cfg) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         md.update(rulesBytes);
-        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
+        md.update((useFusionEngine() + ":" + cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.autoDiscoverModded + ":" + cfg.respectExistingCtm + ":" + cfg.overlayDistance + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
         for (PackResources p : packs) {
             md.update(p.packId().getBytes(StandardCharsets.UTF_8));
         }
@@ -252,22 +295,143 @@ public final class AutoCTMPackGenerator {
         return lat != null ? lat.fullStrip() : null;
     }
 
-    private static void writeImageEntry(ZipOutputStream zos, String entryName, NativeImage img, Path tmpPng) throws IOException {
-        img.writeToFile(tmpPng);
+    private static final byte[] PNG_SIG = {(byte) 137, 80, 78, 71, 13, 10, 26, 10};
+
+    private static void writePngChunk(ByteArrayOutputStream out, int type, byte[] data) throws IOException {
+        byte[] lenBytes = {
+                (byte) (data.length >>> 24), (byte) (data.length >>> 16),
+                (byte) (data.length >>> 8), (byte) data.length
+        };
+        byte[] typeBytes = {
+                (byte) (type >>> 24), (byte) (type >>> 16),
+                (byte) (type >>> 8), (byte) type
+        };
+        out.write(lenBytes);
+        out.write(typeBytes);
+        out.write(data);
+        CRC32 crc = new CRC32();
+        crc.update(typeBytes);
+        crc.update(data);
+        long c = crc.getValue();
+        out.write((int) (c >>> 24));
+        out.write((int) (c >>> 16));
+        out.write((int) (c >>> 8));
+        out.write((int) c);
+    }
+
+    private static byte[] encodePngInMemory(NativeImage img) throws IOException {
+        int w = img.getWidth();
+        int h = img.getHeight();
+        ByteArrayOutputStream png = new ByteArrayOutputStream(w * h * 4 + 128);
+        png.write(PNG_SIG);
+
+        ByteBuffer ihdr = ByteBuffer.allocate(13);
+        ihdr.putInt(w).putInt(h).put((byte) 8).put((byte) 6).put((byte) 0).put((byte) 0).put((byte) 0);
+        writePngChunk(png, 0x49484452, ihdr.array());
+
+        byte[] raw = new byte[h * (1 + w * 4)];
+        int pos = 0;
+        for (int y = 0; y < h; y++) {
+            raw[pos++] = 0;
+            for (int x = 0; x < w; x++) {
+                int argb = img.getPixel(x, y);
+                raw[pos++] = (byte) ((argb >> 16) & 0xFF);
+                raw[pos++] = (byte) ((argb >> 8) & 0xFF);
+                raw[pos++] = (byte) (argb & 0xFF);
+                raw[pos++] = (byte) ((argb >>> 24) & 0xFF);
+            }
+        }
+        ByteArrayOutputStream idat = new ByteArrayOutputStream(raw.length / 2);
+        Deflater def = new Deflater(Deflater.BEST_SPEED);
+        try (DeflaterOutputStream dos = new DeflaterOutputStream(idat, def)) {
+            dos.write(raw);
+        } finally {
+            def.end();
+        }
+        writePngChunk(png, 0x49444154, idat.toByteArray());
+        writePngChunk(png, 0x49454E44, new byte[0]);
+        return png.toByteArray();
+    }
+
+    private static void writeTextEntry(ZipOutputStream zos, String entryName, String content) throws IOException {
         zos.putNextEntry(new ZipEntry(entryName));
-        zos.write(Files.readAllBytes(tmpPng));
+        zos.write(content.getBytes(StandardCharsets.UTF_8));
         zos.closeEntry();
+    }
+
+    private static void writeImageEntry(ZipOutputStream zos, String entryName, NativeImage img, Path unusedTmp) throws IOException {
+        byte[] bytes = encodePngInMemory(img);
+        zos.putNextEntry(new ZipEntry(entryName));
+        zos.write(bytes);
+        zos.closeEntry();
+    }
+
+    private static void collectExistingCtm(List<PackResources> packs, Set<String> coveredBlocks, Set<String> coveredTiles) {
+        for (PackResources p : packs) {
+            if (PACK_ID.equals(p.packId())) continue;
+            for (String ns : p.getNamespaces(PackType.CLIENT_RESOURCES)) {
+                try {
+                    p.listResources(PackType.CLIENT_RESOURCES, ns, "optifine/ctm", (id, sup) -> {
+                        if (!id.getPath().endsWith(".properties")) return;
+                        try (InputStream is = sup.get()) {
+                            String text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                            for (String line : text.split("\\r?\\n")) {
+                                String trimmed = line.trim();
+                                if (trimmed.startsWith("matchBlocks=")) {
+                                    for (String tok : trimmed.substring("matchBlocks=".length()).trim().split("\\s+")) {
+                                        if (tok.isEmpty()) continue;
+                                        String base = tok.split("\\[", 2)[0];
+                                        coveredBlocks.add(base.contains(":") ? base : "minecraft:" + base);
+                                    }
+                                } else if (trimmed.startsWith("matchTiles=")) {
+                                    for (String tok : trimmed.substring("matchTiles=".length()).trim().split("\\s+")) {
+                                        if (tok.isEmpty()) continue;
+                                        String t = tok.contains("/") ? tok.substring(tok.lastIndexOf('/') + 1) : tok;
+                                        if (t.endsWith(".png")) t = t.substring(0, t.length() - 4);
+                                        coveredTiles.add(t);
+                                    }
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    });
+                    p.listResources(PackType.CLIENT_RESOURCES, ns, "fusion/model_modifiers/blocks", (id, sup) -> {
+                        if (!id.getPath().endsWith(".json")) return;
+                        try (InputStream is = sup.get()) {
+                            String text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                            var obj = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+                            if (obj.has("targets") && obj.get("targets").isJsonArray()) {
+                                for (var el : obj.getAsJsonArray("targets")) {
+                                    String tok = el.isJsonPrimitive() ? el.getAsString()
+                                            : (el.isJsonObject() && el.getAsJsonObject().has("block") ? el.getAsJsonObject().get("block").getAsString() : "");
+                                    if (!tok.isEmpty()) coveredBlocks.add(tok.contains(":") ? tok : "minecraft:" + tok);
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    });
+                } catch (Exception ignored) {
+                }
+            }
+        }
     }
 
     private static void buildPackZip(List<PackResources> packs, AutoCTMRules rules, AutoCTMConfig cfg, Path targetZip) throws IOException {
         Path tmpZip = targetZip.resolveSibling(targetZip.getFileName() + ".tmp");
         Path tmpPng = targetZip.resolveSibling("tile_tmp.png");
         Map<String, List<AutoCTMRules.BlockRule>> targetsMap = rules.computeTargets();
+        Set<String> coveredBlocks = new HashSet<>();
+        Set<String> coveredTiles = new HashSet<>();
+        if (cfg.respectExistingCtm) {
+            collectExistingCtm(packs, coveredBlocks, coveredTiles);
+        }
         int sources = 0;
         int maxRes = 16;
         int highResCount = 0;
 
+        boolean useFusion = useFusionEngine();
         try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmpZip))) {
+            zos.setLevel(Deflater.BEST_SPEED);
             String mcmeta = "{\"pack\":{\"pack_format\":97,\"description\":\"AutoCTM Runtime Procedural Overlays\"}}";
             zos.putNextEntry(new ZipEntry("pack.mcmeta"));
             zos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
@@ -279,6 +443,7 @@ public final class AutoCTMPackGenerator {
                 doneWork++;
                 progress = Math.min(0.95f, doneWork / (float) totalWork);
                 statusText = "AutoCTM: Building overlays (" + doneWork + "/" + totalWork + ") - " + src.block().replace("minecraft:", "");
+                if (coveredBlocks.contains(src.block()) || coveredTiles.contains(src.texture())) continue;
                 List<AutoCTMRules.BlockRule> targets = targetsMap.get(src.block());
                 if (targets == null || targets.isEmpty()) continue;
 
@@ -294,10 +459,71 @@ public final class AutoCTMPackGenerator {
 
                     String folder = src.block().replace(':', '_').replace('=', '_');
                     String base = "assets/minecraft/optifine/ctm/universal/" + folder;
+                    int w = srcTex.frameWidth();
+                    if (w > maxRes) maxRes = w;
+                    if (w > 64) highResCount++;
+                    int frames = srcTex.frameCount();
+                    if (useFusion) {
+                        List<String> fullCubeTargets = validTargets.stream()
+                                .filter(t -> !t.endsWith("_slab") && !t.endsWith("_stairs"))
+                                .toList();
+                        if (!fullCubeTargets.isEmpty()) {
+                            String texId = "ov_" + folder;
+                            try (NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, w * 6, w * 3 * frames, false)) {
+                                for (int f = 0; f < frames; f++) {
+                                    try (NativeImage frameIn = extractFrame(srcTex.fullStrip(), w, f)) {
+                                        for (int i = 0; i < 17; i++) {
+                                            int gx = FUSION_OVERLAY_POS[i][0] * w;
+                                            int gy = (f * 3 + FUSION_OVERLAY_POS[i][1]) * w;
+                                            try (NativeImage tile = AutoCTMMaskLibrary.generateTile(frameIn, src.block(), src.archetype(), i, cfg.overlayDistance)) {
+                                                for (int y = 0; y < w; y++)
+                                                    for (int x = 0; x < w; x++)
+                                                        sheet.setPixel(gx + x, gy + y, tile.getPixel(x, y));
+                                            }
+                                        }
+                                    }
+                                }
+                                writeImageEntry(zos, "assets/autoctm/textures/block/" + texId + ".png", sheet, tmpPng);
+                            }
+                            String tintJson = (src.tintBlock() != null && src.tintBlock().contains("grass"))
+                                    ? "\"tinting\":\"biome_grass\"," : "";
+                            String mcmetaJson = "{\"fusion\":{\"type\":\"connecting\",\"layout\":\"overlay\",\"render_type\":\"cutout\","
+                                    + tintJson
+                                    + "\"connections\":{\"type\":\"and\",\"predicates\":[{\"type\":\"match_block\",\"block\":\""
+                                    + src.block() + "\"},{\"type\":\"is_face_visible\"}]}}}";
+                            writeTextEntry(zos, "assets/autoctm/textures/block/" + texId + ".png.mcmeta", mcmetaJson);
+                            String tintFace = !tintJson.isEmpty() ? ",\"tintindex\":0" : "";
+                            boolean topOnly = "top".equals(src.faces());
+                            StringBuilder facesJson = new StringBuilder();
+                            facesJson.append("\"up\":{\"texture\":\"#ov\",\"cullface\":\"up\"").append(tintFace).append("}");
+                            if (!topOnly) {
+                                for (String dir : new String[]{"down", "north", "south", "west", "east"}) {
+                                    facesJson.append(",\"").append(dir).append("\":{\"texture\":\"#ov\",\"cullface\":\"").append(dir).append("\"").append(tintFace).append("}");
+                                }
+                            }
+                            String modelJson = "{\"textures\":{\"ov\":\"autoctm:block/" + texId + "\"},\"elements\":[{\"from\":[0,0,0],\"to\":[16,16,16],\"faces\":{" + facesJson + "}}]}";
+                            writeTextEntry(zos, "assets/autoctm/models/block/" + texId + ".json", modelJson);
+                            StringBuilder tArr = new StringBuilder("[");
+                            for (int ti = 0; ti < fullCubeTargets.size(); ti++) {
+                                if (ti > 0) tArr.append(',');
+                                tArr.append('"').append(fullCubeTargets.get(ti)).append('"');
+                            }
+                            tArr.append(']');
+                            String modJson = "{\"targets\":" + tArr + ",\"append_models\":[\"autoctm:block/" + texId + "\"],\"ignore_missing_targets\":true}";
+                            writeTextEntry(zos, "assets/autoctm/fusion/model_modifiers/blocks/" + texId + ".json", modJson);
+                            sources++;
+                        }
+                        continue;
+                    }
                     StringBuilder props = new StringBuilder();
                     props.append("matchBlocks=").append(String.join(" ", validTargets)).append('\n');
                     props.append("method=overlay\ntiles=0-16\n");
-                    props.append("connectBlocks=").append(src.block()).append('\n');
+                    String connectBlocks = src.block();
+                    if (cfg.enableSlabsAndStairs && "planks".equals(src.family()) && src.block().endsWith("_planks")) {
+                        String stem = src.block().substring(0, src.block().length() - "_planks".length());
+                        connectBlocks = src.block() + " " + stem + "_slab " + stem + "_stairs";
+                    }
+                    props.append("connectBlocks=").append(connectBlocks).append('\n');
                     props.append("connect=block\nlayer=cutout\n");
                     if (src.faces() != null && !src.faces().equals("all")) {
                         props.append("faces=").append(src.faces()).append('\n');
@@ -309,15 +535,11 @@ public final class AutoCTMPackGenerator {
                     zos.write(props.toString().getBytes(StandardCharsets.UTF_8));
                     zos.closeEntry();
 
-                    int w = srcTex.frameWidth();
-                    if (w > maxRes) maxRes = w;
-                    if (w > 64) highResCount++;
-                    int frames = srcTex.frameCount();
                     for (int i = 0; i < 17; i++) {
                         try (NativeImage outStrip = new NativeImage(NativeImage.Format.RGBA, w, w * frames, false)) {
                             for (int f = 0; f < frames; f++) {
                                 try (NativeImage frameIn = extractFrame(srcTex.fullStrip(), w, f);
-                                     NativeImage tile = AutoCTMMaskLibrary.generateTile(frameIn, src.block(), src.archetype(), i)) {
+                                     NativeImage tile = AutoCTMMaskLibrary.generateTile(frameIn, src.block(), src.archetype(), i, cfg.overlayDistance)) {
                                     int yOff = f * w;
                                     for (int y = 0; y < w; y++)
                                         for (int x = 0; x < w; x++)
@@ -367,11 +589,33 @@ public final class AutoCTMPackGenerator {
                         .toList();
 
                 for (AutoCTMRules.GlassRule gr : rules.glassBlocks) {
+                    if (coveredBlocks.contains(gr.block()) || coveredTiles.contains(gr.texture())) continue;
                     try (NativeImage gImg = loadSolidTexture(packs, gr.texture(), true)) {
                         if (gImg == null) continue;
                         String folder = gr.block().replace(':', '_');
                         String gBase = "assets/minecraft/optifine/ctm/universal_glass/" + folder;
                         String layer = (gr.block().equals("minecraft:glass") || gr.block().equals("minecraft:glass_pane")) ? "cutout" : "translucent";
+                        if (useFusion) {
+                            int gw = gImg.getWidth();
+                            int[] order = {0, 1, 3, 2, 4};
+                            try (NativeImage strip = new NativeImage(NativeImage.Format.RGBA, gw * 5, gw, false)) {
+                                for (int idx5 = 0; idx5 < 5; idx5++) {
+                                    try (NativeImage tile = AutoCTMMaskLibrary.generateCompactGlassTile(gImg, order[idx5])) {
+                                        for (int y = 0; y < gw; y++)
+                                            for (int x = 0; x < gw; x++)
+                                                strip.setPixel(idx5 * gw + x, y, tile.getPixel(x, y));
+                                    }
+                                }
+                                writeImageEntry(zos, "assets/minecraft/textures/block/" + gr.texture() + ".png", strip, tmpPng);
+                            }
+                            writeTextEntry(zos, "assets/minecraft/textures/block/" + gr.texture() + ".png.mcmeta",
+                                    "{\"fusion\":{\"type\":\"connecting\",\"layout\":\"pieced\",\"render_type\":\"" + layer + "\",\"connections\":[{\"type\":\"is_same_block\"}]}}");
+                            if (gr.block().endsWith("_pane")) {
+                                writeTextEntry(zos, "assets/autoctm/fusion/model_modifiers/blocks/" + folder + ".json",
+                                        "{\"targets\":[\"" + gr.block() + "\"],\"pane_culling_fix\":true}");
+                            }
+                            continue;
+                        }
                         String gProps = "matchBlocks=" + gr.block() + "\nmethod=ctm_compact\ntiles=0-4\nconnect=block\nlayer=" + layer + "\n";
                         zos.putNextEntry(new ZipEntry(gBase + "/glass.properties"));
                         zos.write(gProps.getBytes(StandardCharsets.UTF_8));
@@ -402,9 +646,27 @@ public final class AutoCTMPackGenerator {
             }
             if (cfg.connectedLogs && !rules.logBlocks.isEmpty()) {
                 for (AutoCTMRules.LogRule lr : rules.logBlocks) {
+                    if (coveredBlocks.contains(lr.block()) || coveredTiles.contains(lr.topTexture())) continue;
                     try (NativeImage topImg = loadSolidTexture(packs, lr.topTexture(), false)) {
                         if (topImg == null) continue;
                         String folder = lr.block().replace(':', '_');
+                        if (useFusion) {
+                            int lw = topImg.getWidth();
+                            int[] order = {0, 1, 3, 2, 4};
+                            try (NativeImage strip = new NativeImage(NativeImage.Format.RGBA, lw * 5, lw, false)) {
+                                for (int idx5 = 0; idx5 < 5; idx5++) {
+                                    try (NativeImage tile = AutoCTMMaskLibrary.generateCompactLogEndTile(topImg, order[idx5])) {
+                                        for (int y = 0; y < lw; y++)
+                                            for (int x = 0; x < lw; x++)
+                                                strip.setPixel(idx5 * lw + x, y, tile.getPixel(x, y));
+                                    }
+                                }
+                                writeImageEntry(zos, "assets/minecraft/textures/block/" + lr.topTexture() + ".png", strip, tmpPng);
+                            }
+                            writeTextEntry(zos, "assets/minecraft/textures/block/" + lr.topTexture() + ".png.mcmeta",
+                                    "{\"fusion\":{\"type\":\"connecting\",\"layout\":\"pieced\",\"connections\":[{\"type\":\"is_same_block\"}]}}");
+                            continue;
+                        }
                         String lBase = "assets/minecraft/optifine/ctm/universal_logs/" + folder;
                         String lProps = "matchTiles=minecraft:block/" + lr.topTexture()
                                 + "\nmethod=ctm_compact\ntiles=0-4\nconnect=block\n";
