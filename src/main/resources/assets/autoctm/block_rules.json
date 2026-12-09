@@ -2929,6 +2929,24 @@
         "bricks",
         "wool"
       ]
+    },
+    {
+      "block": "minecraft:farmland",
+      "texture": "farmland",
+      "archetype": "scatter",
+      "family": "terrain",
+      "priority": 690,
+      "faces": "top",
+      "target_only": true
+    },
+    {
+      "block": "minecraft:farmland:moisture=7",
+      "texture": "farmland_moist",
+      "archetype": "scatter",
+      "family": "terrain",
+      "priority": 690,
+      "faces": "top",
+      "target_only": true
     }
   ],
   "connected_glass": {

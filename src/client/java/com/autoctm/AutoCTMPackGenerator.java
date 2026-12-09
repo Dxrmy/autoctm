@@ -387,6 +387,21 @@ public final class AutoCTMPackGenerator {
                         } catch (Exception ignored) {
                         }
                     });
+                    p.listResources(PackType.CLIENT_RESOURCES, ns, "fusion/model_modifiers/blocks", (id, sup) -> {
+                        if (!id.getPath().endsWith(".json")) return;
+                        try (InputStream is = sup.get()) {
+                            String text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                            var obj = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+                            if (obj.has("targets") && obj.get("targets").isJsonArray()) {
+                                for (var el : obj.getAsJsonArray("targets")) {
+                                    String tok = el.isJsonPrimitive() ? el.getAsString()
+                                            : (el.isJsonObject() && el.getAsJsonObject().has("block") ? el.getAsJsonObject().get("block").getAsString() : "");
+                                    if (!tok.isEmpty()) coveredBlocks.add(tok.contains(":") ? tok : "minecraft:" + tok);
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    });
                 } catch (Exception ignored) {
                 }
             }
