@@ -1,0 +1,45 @@
+name: Sync Modrinth description
+
+on:
+  push:
+    paths:
+      - MODRINTH.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modrinth-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Push MODRINTH.md to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: puZFoc3C
+        run: |
+          set -euo pipefail
+          if [ -z "${MODRINTH_TOKEN:-}" ]; then
+            echo "::error::MODRINTH_TOKEN secret is not set for this repository"
+            exit 1
+          fi
+          jq -Rs '{body: .}' MODRINTH.md > payload.json
+          code=$(curl -sS -o response.json -w '%{http_code}' -X PATCH \
+            "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}" \
+            -H "Authorization: Bearer ${MODRINTH_TOKEN}" \
+            -H "User-Agent: Dxrmy-ModrinthSync/1.0 (github.com/${GITHUB_REPOSITORY})" \
+            -H "Content-Type: application/json" \
+            --data @payload.json)
+          if [ "$code" != "204" ]; then
+            echo "::error::Modrinth API returned HTTP $code"
+            cat response.json || true
+            exit 1
+          fi
+          echo "Synced MODRINTH.md to Modrinth project ${MODRINTH_PROJECT_ID}."
