@@ -22,6 +22,7 @@ public final class AutoCTMConfig {
     public boolean glassGradients = true;
     public boolean connectedLogs = true;
     public boolean enableSlabsAndStairs = true;
+    public boolean generateOnBoot = false;
     public String woolStyle = "rug_fringe";
     public String sandStyle = "powder_scatter";
     public Set<String> disabledBlocks = new HashSet<>();

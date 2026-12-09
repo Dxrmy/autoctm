@@ -32,6 +32,15 @@ public final class AutoCTMPackGenerator {
     private static volatile int lastMaxResolution = 16;
     private static volatile int lastHighResCount = 0;
 
+    private static volatile boolean allowBlockingBuild = false;
+    private static volatile boolean generating = false;
+    private static volatile float progress = 0.0f;
+    private static volatile String statusText = "";
+    private static volatile List<PackResources> pendingPacks;
+    private static volatile AutoCTMRules pendingRules;
+    private static volatile AutoCTMConfig pendingCfg;
+    private static volatile Path pendingZipPath;
+
     private AutoCTMPackGenerator() {}
 
     public static List<String> getLastSeenPackIds() {
@@ -44,6 +53,49 @@ public final class AutoCTMPackGenerator {
 
     public static int getLastHighResCount() {
         return lastHighResCount;
+    }
+
+    public static boolean isGenerating() {
+        return generating;
+    }
+
+    public static float getProgress() {
+        return progress;
+    }
+
+    public static String getStatusText() {
+        return statusText;
+    }
+
+    public static synchronized void ensureBackgroundBuild() {
+        if (generating || pendingZipPath == null || Files.isRegularFile(pendingZipPath)) {
+            return;
+        }
+        final List<PackResources> packs = pendingPacks;
+        final AutoCTMRules rules = pendingRules;
+        final AutoCTMConfig cfg = pendingCfg;
+        final Path zipPath = pendingZipPath;
+        generating = true;
+        progress = 0.0f;
+        statusText = "AutoCTM: Preparing overlays...";
+        Thread t = new Thread(() -> {
+            try {
+                buildPackZip(packs, rules, cfg, zipPath);
+                allowBlockingBuild = true;
+                pendingZipPath = null;
+                statusText = "AutoCTM: Applying overlays...";
+                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc != null) {
+                    mc.execute(mc::reloadResourcePacks);
+                }
+            } catch (Exception e) {
+                AutoCTMClient.LOGGER.error("Background AutoCTM build failed", e);
+            } finally {
+                generating = false;
+            }
+        }, "AutoCTM-Builder");
+        t.setDaemon(true);
+        t.start();
     }
 
     public static void clearCache() {
@@ -79,6 +131,13 @@ public final class AutoCTMPackGenerator {
             Path zipPath = cacheDir.resolve("autoctm_" + cacheKey + ".zip");
 
             if (!Files.isRegularFile(zipPath)) {
+                if (!cfg.generateOnBoot && !allowBlockingBuild) {
+                    pendingPacks = filteredPacks;
+                    pendingRules = rules;
+                    pendingCfg = cfg;
+                    pendingZipPath = zipPath;
+                    return null;
+                }
                 buildPackZip(filteredPacks, rules, cfg, zipPath);
             }
 
@@ -214,7 +273,12 @@ public final class AutoCTMPackGenerator {
             zos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
 
+            int totalWork = Math.max(1, rules.blocks.size() + (cfg.connectedGlass ? rules.glassBlocks.size() : 0) + (cfg.connectedLogs ? rules.logBlocks.size() : 0));
+            int doneWork = 0;
             for (AutoCTMRules.BlockRule src : rules.blocks) {
+                doneWork++;
+                progress = Math.min(0.95f, doneWork / (float) totalWork);
+                statusText = "AutoCTM: Building overlays (" + doneWork + "/" + totalWork + ") - " + src.block().replace("minecraft:", "");
                 List<AutoCTMRules.BlockRule> targets = targetsMap.get(src.block());
                 if (targets == null || targets.isEmpty()) continue;
 

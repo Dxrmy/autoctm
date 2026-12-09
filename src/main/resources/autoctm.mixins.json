@@ -3,7 +3,8 @@
   "package": "com.autoctm.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "MultiPackResourceManagerMixin"
+    "MultiPackResourceManagerMixin",
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

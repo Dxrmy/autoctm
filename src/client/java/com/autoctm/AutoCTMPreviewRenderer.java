@@ -34,6 +34,20 @@ public final class AutoCTMPreviewRenderer {
             boolean canBtoC,
             boolean canAtoC
     ) {
+        renderMultiBlock(blkA, blkB, blkC, supported, canAtoB, canBtoC, canAtoC, 45.0, 35.26);
+    }
+
+    public static void renderMultiBlock(
+            AutoCTMRules.BlockRule blkA,
+            AutoCTMRules.BlockRule blkB,
+            AutoCTMRules.BlockRule blkC,
+            boolean supported,
+            boolean canAtoB,
+            boolean canBtoC,
+            boolean canAtoC,
+            double yawDeg,
+            double pitchDeg
+    ) {
         NativeImage canvas = new NativeImage(NativeImage.Format.RGBA, WIDTH, HEIGHT, false);
         for (int y = 0; y < HEIGHT; y++)
             for (int x = 0; x < WIDTH; x++)
@@ -70,30 +84,49 @@ public final class AutoCTMPreviewRenderer {
                 vox.put("1,-1,1", "C");
             }
 
-            List<int[]> keys = new ArrayList<>();
-            for (String k : vox.keySet()) {
-                String[] p = k.split(",");
-                keys.add(new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])});
+            double yaw = Math.toRadians(yawDeg);
+            double pitch = Math.toRadians(pitchDeg);
+            double cy = Math.cos(yaw), sy = Math.sin(yaw);
+            double cp = Math.cos(pitch), sp = Math.sin(pitch);
+            double scalePx = 28.0;
+            double ox = WIDTH * 0.48;
+            double oy = HEIGHT * 0.50;
+
+            record FaceQuad(NativeImage tex, double[] p0, double[] p1, double[] p2, double depth, double shade) implements AutoCloseable {
+                @Override
+                public void close() {
+                    tex.close();
+                }
             }
-            keys.sort(Comparator.comparingInt((int[] a) -> a[0] + a[2]).thenComparingInt(a -> a[1]));
+            List<FaceQuad> quads = new ArrayList<>();
 
-            double r = 21.0;
-            double dx = r * 0.866;
-            double dy = r * 0.5;
-            double ox = WIDTH * 0.46;
-            double oy = HEIGHT * 0.48;
+            java.util.function.Function<double[], double[]> proj = (pt) -> {
+                double x = pt[0] - 0.9, y = pt[1] - 0.1, z = pt[2] - 0.9;
+                double x1 = x * cy - z * sy;
+                double z1 = x * sy + z * cy;
+                double y2 = y * cp - z1 * sp;
+                double z2 = y * sp + z1 * cp;
+                return new double[]{ox + x1 * scalePx, oy - y2 * scalePx, z2};
+            };
 
-            for (int[] b : keys) {
-                int bx = b[0], by = b[1], bz = b[2];
-                String kind = vox.get(bx + "," + by + "," + bz);
+            for (Map.Entry<String, String> entry : vox.entrySet()) {
+                String[] p = entry.getKey().split(",");
+                int bx = Integer.parseInt(p[0]);
+                int by = Integer.parseInt(p[1]);
+                int bz = Integer.parseInt(p[2]);
+                String kind = entry.getValue();
+
                 NativeImage baseTop = kind.equals("A") ? imgA : (kind.equals("B") ? imgB : imgC);
                 NativeImage baseSide = kind.equals("A") ? (imgASide != null ? imgASide : imgA)
                         : (kind.equals("B") ? (imgBSide != null ? imgBSide : imgB)
                         : (imgCSide != null ? imgCSide : imgC));
 
                 try (NativeImage fTop = cloneImg(baseTop);
+                     NativeImage fBot = cloneImg(baseSide);
                      NativeImage fPX = cloneImg(baseSide);
-                     NativeImage fPZ = cloneImg(baseSide)) {
+                     NativeImage fNX = cloneImg(baseSide);
+                     NativeImage fPZ = cloneImg(baseSide);
+                     NativeImage fNZ = cloneImg(baseSide)) {
 
                     if (!kind.equals("A")) {
                         String nNX = vox.get((bx - 1) + "," + by + "," + bz);
@@ -102,12 +135,14 @@ public final class AutoCTMPreviewRenderer {
                         String nPZ = vox.get(bx + "," + by + "," + (bz + 1));
                         String nPY = vox.get(bx + "," + (by + 1) + "," + bz);
 
-                        // B->C first, then A->B/C so A stays on top
                         if (kind.equals("C") && canBtoC) {
                             applyFaceOverlays(fTop, imgB, blkB, "B".equals(nNX), "B".equals(nPX), "B".equals(nNZ), "B".equals(nPZ));
                             if (!"top".equals(blkB.faces())) {
                                 applyFaceOverlays(fPZ, imgB, blkB, "B".equals(nNX), "B".equals(nPX), "B".equals(nPY), false);
+                                applyFaceOverlays(fNX, imgB, blkB, "B".equals(nNZ), "B".equals(nPZ), "B".equals(nPY), false);
                                 applyFaceOverlays(fPX, imgB, blkB, "B".equals(nPZ), "B".equals(nNZ), "B".equals(nPY), false);
+                                applyFaceOverlays(fNZ, imgB, blkB, "B".equals(nPX), "B".equals(nNX), "B".equals(nPY), false);
+                                applyFaceOverlays(fBot, imgB, blkB, "B".equals(nNX), "B".equals(nPX), "B".equals(nPZ), "B".equals(nNZ));
                             }
                         }
                         boolean allowA = kind.equals("B") ? canAtoB : canAtoC;
@@ -115,25 +150,50 @@ public final class AutoCTMPreviewRenderer {
                             applyFaceOverlays(fTop, imgA, blkA, "A".equals(nNX), "A".equals(nPX), "A".equals(nNZ), "A".equals(nPZ));
                             if (!"top".equals(blkA.faces())) {
                                 applyFaceOverlays(fPZ, imgA, blkA, "A".equals(nNX), "A".equals(nPX), "A".equals(nPY), false);
+                                applyFaceOverlays(fNX, imgA, blkA, "A".equals(nNZ), "A".equals(nPZ), "A".equals(nPY), false);
                                 applyFaceOverlays(fPX, imgA, blkA, "A".equals(nPZ), "A".equals(nNZ), "A".equals(nPY), false);
+                                applyFaceOverlays(fNZ, imgA, blkA, "A".equals(nPX), "A".equals(nNX), "A".equals(nPY), false);
+                                applyFaceOverlays(fBot, imgA, blkA, "A".equals(nNX), "A".equals(nPX), "A".equals(nPZ), "A".equals(nNZ));
                             } else if (blkA.sideLipTexture() != null && imgASide != null) {
                                 applySideLip(fPZ, imgASide, blkA, "A".equals(nNX), "A".equals(nPX));
+                                applySideLip(fNX, imgASide, blkA, "A".equals(nNZ), "A".equals(nPZ));
                                 applySideLip(fPX, imgASide, blkA, "A".equals(nPZ), "A".equals(nNZ));
+                                applySideLip(fNZ, imgASide, blkA, "A".equals(nPX), "A".equals(nNX));
                             }
                         }
                     }
 
-                    double[] pt0 = iso(bx, by + 1, bz, ox, oy, r, dx, dy);
-                    double[] ptx = iso(bx + 1, by + 1, bz, ox, oy, r, dx, dy);
-                    double[] ptz = iso(bx, by + 1, bz + 1, ox, oy, r, dx, dy);
-                    double[] ptxz = iso(bx + 1, by + 1, bz + 1, ox, oy, r, dx, dy);
-                    double[] pbxz = iso(bx + 1, by, bz + 1, ox, oy, r, dx, dy);
-                    double[] pbz = iso(bx, by, bz + 1, ox, oy, r, dx, dy);
+                    double[] c000 = proj.apply(new double[]{bx, by, bz});
+                    double[] c100 = proj.apply(new double[]{bx + 1, by, bz});
+                    double[] c010 = proj.apply(new double[]{bx, by + 1, bz});
+                    double[] c110 = proj.apply(new double[]{bx + 1, by + 1, bz});
+                    double[] c001 = proj.apply(new double[]{bx, by, bz + 1});
+                    double[] c101 = proj.apply(new double[]{bx + 1, by, bz + 1});
+                    double[] c011 = proj.apply(new double[]{bx, by + 1, bz + 1});
+                    double[] c111 = proj.apply(new double[]{bx + 1, by + 1, bz + 1});
 
-                    drawQuad(canvas, fTop, pt0, ptx, ptz, 1.0);
-                    drawQuad(canvas, fPZ, ptz, ptxz, pbz, 0.85);
-                    drawQuad(canvas, fPX, ptxz, ptx, pbxz, 0.72);
+                    Object[][] specs = new Object[][]{
+                        {!vox.containsKey(bx + "," + (by + 1) + "," + bz), fTop, c010, c110, c011, 1.00},
+                        {!vox.containsKey(bx + "," + (by - 1) + "," + bz), fBot, c001, c101, c000, 0.55},
+                        {!vox.containsKey(bx + "," + by + "," + (bz + 1)), fPZ,  c011, c111, c001, 0.85},
+                        {!vox.containsKey(bx + "," + by + "," + (bz - 1)), fNZ,  c110, c010, c100, 0.80},
+                        {!vox.containsKey((bx + 1) + "," + by + "," + bz), fPX,  c111, c110, c101, 0.72},
+                        {!vox.containsKey((bx - 1) + "," + by + "," + bz), fNX,  c010, c011, c000, 0.76},
+                    };
+                    for (Object[] faceSpec : specs) {
+                        if (!(boolean) faceSpec[0]) continue;
+                        double[] p0 = (double[]) faceSpec[2], p1 = (double[]) faceSpec[3], p2 = (double[]) faceSpec[4];
+                        double cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+                        if (cross <= 0.0) continue;
+                        double avgZ = (p0[2] + p1[2] + p2[2] + (p1[2] + p2[2] - p0[2])) * 0.25;
+                        quads.add(new FaceQuad(cloneImg((NativeImage) faceSpec[1]), p0, p1, p2, avgZ, (double) faceSpec[5]));
+                    }
                 }
+            }
+            quads.sort(Comparator.comparingDouble(FaceQuad::depth));
+            for (FaceQuad q : quads) {
+                drawQuad(canvas, q.tex(), q.p0(), q.p1(), q.p2(), q.shade());
+                q.close();
             }
             upload(canvas);
         }

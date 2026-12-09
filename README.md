@@ -29,6 +29,13 @@
 </div>
 
 <div align="center">
+  <h2>Overlay Techniques</h2>
+  <p>
+    <img width="100%" src="docs/showcase_grid.png" alt="AutoCTM 3x4 Overlay Showcase">
+  </p>
+</div>
+
+<div align="center">
   <h2>What It Does</h2>
   <p>
     <b>Organic Overgrowth &amp; Drifts</b>: grass, snowy grass, moss, pale moss, snow, mycelium, podzol, nylium, and copper oxidation stages.<br>
