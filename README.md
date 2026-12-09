@@ -31,12 +31,12 @@
 <div align="center">
   <h2>What It Does</h2>
   <p>
-    <b>Organic Overgrowth &amp; Drifts</b> — Grass, Snowy Grass, Moss, Pale Moss, Snow, Mycelium, Podzol, and Nylium.<br>
-    <b>Creeping Veins</b> — Sculk tendrils and glowing Magma veins.<br>
-    <b>Clustered Ground</b> — Dirt, Mud, Sand, Gravel, and Clay with zero 1px static noise.<br>
-    <b>Smart Architecture</b> — Auto-detected Brick, Tile, Chipped Stone, and Staggered Wood Plank seams.<br>
-    <b>Connected Glass</b> — Seamless Glass Blocks &amp; Panes with optional Color Harmony &amp; Cross-Color Gradients.<br>
-    <b>In-Game Mod Menu</b> — Live 3+ block isometric displayer, per-block priority &amp; regen, animations, and pack exclusions.
+    <b>Organic Overgrowth &amp; Drifts</b>: grass, snowy grass, moss, pale moss, snow, mycelium, podzol, and nylium.<br>
+    <b>Creeping Veins</b>: sculk tendrils and glowing magma veins.<br>
+    <b>Clustered Ground</b>: dirt, mud, sand, gravel, and clay without the 1px static noise.<br>
+    <b>Smart Architecture</b>: auto-detected brick, tile, chipped stone, and staggered wood plank seams.<br>
+    <b>Connected Glass</b>: seamless glass blocks &amp; panes with optional color harmony and cross-color gradients.<br>
+    <b>In-Game Mod Menu</b>: live 3+ block isometric previewer, per-block priority &amp; regen, animations, and pack exclusions.
   </p>
 </div>
 
@@ -49,7 +49,7 @@
   <p>
     Requires <b>Minecraft 26.3</b>, <b>Fabric Loader (&gt;= 0.20.1)</b>, <b>Fabric API</b>, and <b>Continuity</b>.<br>
     <i>(Optional: <b>Mod Menu</b> for the in-game 3D block displayer &amp; settings.)</i><br><br>
-    Drop <code>autoctm-1.0.0.jar</code> into <code>.minecraft/mods/</code> and launch — overlays are cached automatically.
+    Drop <code>autoctm-1.0.0.jar</code> into <code>.minecraft/mods/</code> and launch, overlays get cached automatically.
   </p>
 </div>
 

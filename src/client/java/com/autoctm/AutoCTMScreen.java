@@ -254,7 +254,7 @@ public class AutoCTMScreen extends Screen {
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         gfx.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
         if (AutoCTMPackGenerator.getLastMaxResolution() > 64) {
-            String warn = "Warning: " + AutoCTMPackGenerator.getLastMaxResolution() + "x textures detected — packs up to 64x are recommended!";
+            String warn = "heads up: " + AutoCTMPackGenerator.getLastMaxResolution() + "x textures detected, 64x or lower works best";
             gfx.centeredText(this.font, Component.literal(warn), this.width / 2, this.height - 16, 0xFFFFB84D);
         }
 

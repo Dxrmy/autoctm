@@ -9,10 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Resolution-independent 17-tile Continuity method=overlay mask generator.
- * Exact Java port of mask_library.py operating on Minecraft's NativeImage.
- */
+// 17-tile continuity overlay mask generator (java port of mask_library.py)
 public final class AutoCTMMaskLibrary {
     private static final String[][] TILE_EDGES = {
             {}, {"B"}, {}, {"B", "R"}, {"L", "B"}, {"L", "B", "R"}, {"L", "B", "T"}, {"R"},
@@ -423,10 +420,7 @@ public final class AutoCTMMaskLibrary {
         return out;
     }
 
-    /**
-     * Generates the 5 tiles (0..4) for Continuity method=ctm_compact:
-     * 0=all borders, 1=no borders, 2=top+bottom borders, 3=left+right borders, 4=inner corner dots only.
-     */
+    // 5 tiles (0..4) for continuity ctm_compact: all, none, top+bot, left+right, inner corners
     public static NativeImage generateCompactGlassTile(NativeImage src, int tileIdx) {
         int w = src.getWidth();
         int rim = Math.max(1, (int) Math.round(w / 16.0));
@@ -450,9 +444,7 @@ public final class AutoCTMMaskLibrary {
         return out;
     }
 
-    /**
-     * Generates a smooth 0% -> 50% translucent gradient tile (0..16) for cross-color stained glass.
-     */
+    // 0% -> 50% translucent gradient tile for cross-color stained glass
     public static NativeImage generateGlassGradientTile(NativeImage src, int tileIdx) {
         int w = src.getWidth();
         double scale = w / 16.0;
