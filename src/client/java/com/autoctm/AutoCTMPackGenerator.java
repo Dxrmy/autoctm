@@ -463,7 +463,7 @@ public final class AutoCTMPackGenerator {
                                             try (NativeImage tile = AutoCTMMaskLibrary.generateTile(frameIn, src.block(), src.archetype(), i, cfg.overlayDistance)) {
                                                 for (int y = 0; y < w; y++)
                                                     for (int x = 0; x < w; x++)
-                                                        sheet.setPixel(gx + x, gy + y, tile.getPixel(x, y));
+                                                        AutoCTMMaskLibrary.setArgb(sheet, gx + x, gy + y, AutoCTMMaskLibrary.getArgb(tile, x, y));
                                             }
                                         }
                                     }
@@ -588,7 +588,7 @@ public final class AutoCTMPackGenerator {
                                     try (NativeImage tile = AutoCTMMaskLibrary.generateCompactGlassTile(gImg, order[idx5])) {
                                         for (int y = 0; y < gw; y++)
                                             for (int x = 0; x < gw; x++)
-                                                strip.setPixel(idx5 * gw + x, y, tile.getPixel(x, y));
+                                                AutoCTMMaskLibrary.setArgb(strip, idx5 * gw + x, y, AutoCTMMaskLibrary.getArgb(tile, x, y));
                                     }
                                 }
                                 writeImageEntry(zos, "assets/minecraft/textures/block/" + gr.texture() + ".png", strip, tmpPng);
@@ -643,7 +643,7 @@ public final class AutoCTMPackGenerator {
                                     try (NativeImage tile = AutoCTMMaskLibrary.generateCompactLogEndTile(topImg, order[idx5])) {
                                         for (int y = 0; y < lw; y++)
                                             for (int x = 0; x < lw; x++)
-                                                strip.setPixel(idx5 * lw + x, y, tile.getPixel(x, y));
+                                                AutoCTMMaskLibrary.setArgb(strip, idx5 * lw + x, y, AutoCTMMaskLibrary.getArgb(tile, x, y));
                                     }
                                 }
                                 writeImageEntry(zos, "assets/minecraft/textures/block/" + lr.topTexture() + ".png", strip, tmpPng);
