@@ -512,23 +512,25 @@ public final class AutoCTMMaskLibrary {
         return out;
     }
 
-    // 5 tiles (0..4) for ctm_compact log end grain (2x2, 3x3, L-shapes) with perimeter-following growth rings
+    // 5 tiles (0..4) for ctm_compact log end grain (2x2, 3x3, L-shapes) with vanilla-style perimeter rings
     public static NativeImage generateCompactLogEndTile(NativeImage src, int tileIdx) {
         int w = src.getWidth();
         double scale = w / 16.0;
         int rim = Math.max(2, (int) Math.round(2.0 * scale));
-        // Sample pack's own sapwood (light) and heartwood ring (dark) colors
+        int coreMin = Math.min(w / 2 - 1, rim + Math.max(2, w / 8));
+        int coreMax = w - coreMin - 1;
         int lightSample = src.getPixel(Math.min(w - 1, (int) Math.round(3.0 * scale)), w / 2);
         int darkSample = src.getPixel(Math.min(w - 1, (int) Math.round(5.0 * scale)), w / 2);
-        int midSample = src.getPixel(w / 2, w / 2);
 
         NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
         for (int y = 0; y < w; y++) {
             double v = (y + 0.5) / scale;
             boolean onT = y < rim, onB = y >= w - rim;
+            int sy = Math.max(coreMin, Math.min(coreMax, y));
             for (int x = 0; x < w; x++) {
                 double u = (x + 0.5) / scale;
                 boolean onL = x < rim, onR = x >= w - rim;
+                int sx = Math.max(coreMin, Math.min(coreMax, x));
                 boolean keepBorder = switch (tileIdx) {
                     case 0 -> onL || onR || onT || onB;
                     case 2 -> onT || onB;
@@ -550,15 +552,24 @@ public final class AutoCTMMaskLibrary {
                     );
                     default -> 99.0;
                 };
-                if (tileIdx == 1 || d >= 8.0) {
-                    out.setPixel(x, y, midSample);
+                int grainPx = src.getPixel(sx, sy);
+                if (tileIdx == 1 || d >= 16.0) {
+                    out.setPixel(x, y, grainPx);
                 } else {
-                    int ringBand = (int) Math.floor((d - 2.0) / 1.5);
-                    out.setPixel(x, y, (ringBand % 2 == 0) ? lightSample : darkSample);
+                    int ringBand = (int) Math.floor((d - 2.0) / 1.25);
+                    int ringColor = (ringBand % 2 == 0) ? lightSample : darkSample;
+                    out.setPixel(x, y, blendRgb(grainPx, ringColor, 0.70));
                 }
             }
         }
         return out;
+    }
+
+    private static int blendRgb(int a, int b, double t) {
+        int r = (int) Math.round(((a >> 16) & 0xFF) * (1.0 - t) + ((b >> 16) & 0xFF) * t);
+        int g = (int) Math.round(((a >> 8) & 0xFF) * (1.0 - t) + ((b >> 8) & 0xFF) * t);
+        int bl = (int) Math.round((a & 0xFF) * (1.0 - t) + (b & 0xFF) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
     // 0% -> 50% translucent gradient tile for cross-color stained glass
