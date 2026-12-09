@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "autoctm"
+version = "1.0.0+neoforge-1.21.1"
+displayName = "AutoCTM"
+authors = "Dxrmy"
+logoFile = "assets/autoctm/icon.png"
+description = "Automatic procedural connected-texture overlays generated on-the-fly from your active resource packs for Continuity."
+
+[[mixins]]
+config = "autoctm.mixins.json"
+
+[[dependencies.autoctm]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.autoctm]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "CLIENT"

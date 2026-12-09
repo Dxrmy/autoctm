@@ -2,7 +2,7 @@ package com.autoctm;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,7 +14,7 @@ import java.util.Set;
 
 public final class AutoCTMConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("autoctm.json");
+    private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("autoctm.json");
 
     public boolean enabled = true;
     public boolean animatedOverlays = true;
