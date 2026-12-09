@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "autoctm",
+  "version": "${version}",
+  "name": "AutoCTM",
+  "description": "Automatic procedural connected-texture overlays generated on-the-fly from your active resource packs for Continuity.",
+  "authors": ["Dxrmy"],
+  "license": "MIT",
+  "icon": "assets/autoctm/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.autoctm.AutoCTMClient"],
+    "modmenu": ["com.autoctm.AutoCTMModMenu"]
+  },
+  "mixins": [
+    {
+      "config": "autoctm.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "fabric-api": "*",
+    "continuity": "*"
+  }
+}

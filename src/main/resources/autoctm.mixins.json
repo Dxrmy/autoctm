@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.autoctm.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "MultiPackResourceManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

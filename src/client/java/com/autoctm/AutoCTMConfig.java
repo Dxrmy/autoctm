@@ -1,0 +1,62 @@
+package com.autoctm;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+public final class AutoCTMConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("autoctm.json");
+
+    public boolean enabled = true;
+    public boolean animatedOverlays = true;
+    public Set<String> disabledBlocks = new HashSet<>();
+    public Map<String, Integer> priorityOverrides = new HashMap<>();
+    public Set<String> excludedPacks = new HashSet<>();
+
+    private static AutoCTMConfig instance;
+
+    public static AutoCTMConfig get() {
+        if (instance == null) {
+            instance = load();
+        }
+        return instance;
+    }
+
+    public static AutoCTMConfig load() {
+        if (Files.isRegularFile(CONFIG_PATH)) {
+            try {
+                String json = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
+                AutoCTMConfig cfg = GSON.fromJson(json, AutoCTMConfig.class);
+                if (cfg != null) {
+                    if (cfg.disabledBlocks == null) cfg.disabledBlocks = new HashSet<>();
+                    if (cfg.priorityOverrides == null) cfg.priorityOverrides = new HashMap<>();
+                    if (cfg.excludedPacks == null) cfg.excludedPacks = new HashSet<>();
+                    return cfg;
+                }
+            } catch (Exception e) {
+                AutoCTMClient.LOGGER.warn("Failed to read autoctm.json, using defaults", e);
+            }
+        }
+        AutoCTMConfig def = new AutoCTMConfig();
+        def.save();
+        return def;
+    }
+
+    public void save() {
+        try {
+            Files.createDirectories(CONFIG_PATH.getParent());
+            Files.writeString(CONFIG_PATH, GSON.toJson(this), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            AutoCTMClient.LOGGER.warn("Failed to save autoctm.json", e);
+        }
+    }
+}

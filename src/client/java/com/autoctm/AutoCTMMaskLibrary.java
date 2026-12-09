@@ -1,0 +1,425 @@
+package com.autoctm;
+
+import com.mojang.blaze3d.platform.NativeImage;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Resolution-independent 17-tile Continuity method=overlay mask generator.
+ * Exact Java port of mask_library.py operating on Minecraft's NativeImage.
+ */
+public final class AutoCTMMaskLibrary {
+    private static final String[][] TILE_EDGES = {
+            {}, {"B"}, {}, {"B", "R"}, {"L", "B"}, {"L", "B", "R"}, {"L", "B", "T"}, {"R"},
+            {"T", "R", "B", "L"}, {"L"}, {"R", "T"}, {"T", "L"}, {"B", "R", "T"}, {"L", "R", "T"},
+            {}, {"T"}, {}
+    };
+    private static final String[][] TILE_CORNERS = {
+            {"BR"}, {}, {"BL"}, {}, {}, {}, {}, {},
+            {}, {}, {}, {}, {}, {}, {"TR"}, {}, {"TL"}
+    };
+
+    private AutoCTMMaskLibrary() {}
+
+    private static long seedFor(String name, int salt) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] h = md.digest((name + ":" + salt).getBytes(StandardCharsets.UTF_8));
+            long v = 0;
+            for (int i = 0; i < 8; i++) v = (v << 8) | (h[i] & 0xFFL);
+            return v;
+        } catch (Exception e) {
+            return name.hashCode() * 31L + salt;
+        }
+    }
+
+    private static float[] smoothNoise(int w, int gridSize, long seed) {
+        Random rng = new Random(seed);
+        float[][] g = new float[gridSize][gridSize];
+        for (int y = 0; y < gridSize; y++)
+            for (int x = 0; x < gridSize; x++)
+                g[y][x] = rng.nextFloat();
+
+        float[] out = new float[w * w];
+        for (int y = 0; y < w; y++) {
+            float ys = (w == 1) ? 0 : (float) y * (gridSize - 1) / (w - 1);
+            int y0 = (int) Math.floor(ys);
+            int y1 = Math.min(y0 + 1, gridSize - 1);
+            float fy = ys - y0;
+            for (int x = 0; x < w; x++) {
+                float xs = (w == 1) ? 0 : (float) x * (gridSize - 1) / (w - 1);
+                int x0 = (int) Math.floor(xs);
+                int x1 = Math.min(x0 + 1, gridSize - 1);
+                float fx = xs - x0;
+                float top = g[y0][x0] * (1 - fx) + g[y0][x1] * fx;
+                float bot = g[y1][x0] * (1 - fx) + g[y1][x1] * fx;
+                out[y * w + x] = top * (1 - fy) + bot * fy;
+            }
+        }
+        return out;
+    }
+
+    private static float[] clusteredNoise(int w, int cellPx, long seed) {
+        Random rng = new Random(seed);
+        int gw = Math.max(1, (w + cellPx - 1) / cellPx);
+        float[][] grid = new float[gw][gw];
+        for (int y = 0; y < gw; y++)
+            for (int x = 0; x < gw; x++)
+                grid[y][x] = rng.nextFloat();
+        float[] out = new float[w * w];
+        for (int y = 0; y < w; y++)
+            for (int x = 0; x < w; x++)
+                out[y * w + x] = grid[y / cellPx][x / cellPx];
+        return out;
+    }
+
+    private static int[] detectHorizontalBands(NativeImage img, double fallbackUnits) {
+        int h = img.getHeight();
+        int w = img.getWidth();
+        double scale = h / 16.0;
+        double[] lum = new double[h];
+        for (int y = 0; y < h; y++) {
+            double sum = 0;
+            for (int x = 0; x < w; x++) {
+                int argb = img.getPixel(x, y);
+                int r = (argb >> 16) & 0xFF;
+                int g = (argb >> 8) & 0xFF;
+                int b = argb & 0xFF;
+                sum += 0.299 * r + 0.587 * g + 0.114 * b;
+            }
+            lum[y] = sum / w;
+        }
+        double[] sorted = lum.clone();
+        Arrays.sort(sorted);
+        double med = sorted[h / 2];
+
+        int minGap = Math.max(2, (int) Math.round(2.5 * scale));
+        List<Integer> seams = new ArrayList<>();
+        for (int y = 0; y < h; y++) {
+            double prev = lum[(y - 1 + h) % h];
+            double next = lum[(y + 1) % h];
+            if (lum[y] <= prev && lum[y] <= next && lum[y] < med * 0.94) {
+                if (seams.isEmpty() || (y - seams.get(seams.size() - 1)) >= minGap) {
+                    seams.add(y);
+                }
+            }
+        }
+        if (seams.size() >= 2 && (h - seams.get(seams.size() - 1) + seams.get(0)) < minGap) {
+            seams.remove(seams.size() - 1);
+        }
+        int[] bands = new int[h];
+        if (seams.size() < 2) {
+            int bandPx = Math.max(1, (int) Math.round(fallbackUnits * scale));
+            for (int y = 0; y < h; y++) bands[y] = y / bandPx;
+            return bands;
+        }
+        for (int i = 0; i < seams.size(); i++) {
+            int y0 = seams.get(i);
+            int y1 = seams.get((i + 1) % seams.size());
+            if (y1 > y0) {
+                for (int y = y0; y < y1; y++) bands[y] = i;
+            } else {
+                for (int y = y0; y < h; y++) bands[y] = i;
+                for (int y = 0; y < y1; y++) bands[y] = i;
+            }
+        }
+        return bands;
+    }
+
+    private static boolean[] erode(boolean[] mask, int w, int rad) {
+        boolean[] out = new boolean[w * w];
+        for (int y = 0; y < w; y++) {
+            for (int x = 0; x < w; x++) {
+                boolean all = true;
+                outer:
+                for (int dy = -rad; dy <= rad; dy++) {
+                    for (int dx = -rad; dx <= rad; dx++) {
+                        int ny = y + dy, nx = x + dx;
+                        if (ny >= 0 && ny < w && nx >= 0 && nx < w && !mask[ny * w + nx]) {
+                            all = false;
+                            break outer;
+                        }
+                    }
+                }
+                out[y * w + x] = all;
+            }
+        }
+        return out;
+    }
+
+    private static int darkenRgb(int argb, double factor) {
+        int a = (argb >>> 24) & 0xFF;
+        int r = (int) Math.round(((argb >> 16) & 0xFF) * factor);
+        int g = (int) Math.round(((argb >> 8) & 0xFF) * factor);
+        int b = (int) Math.round((argb & 0xFF) * factor);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    public static NativeImage generateTile(NativeImage src, String blockName, String archetype, int tileIdx) {
+        int w = src.getWidth();
+        double scale = w / 16.0;
+        long seed = seedFor(blockName, tileIdx * 31 + 7);
+        String[] edges = TILE_EDGES[tileIdx];
+        String[] corners = TILE_CORNERS[tileIdx];
+        boolean isCornerOnly = corners.length > 0 && edges.length == 0;
+
+        float[] dist = new float[w * w];
+        for (int y = 0; y < w; y++) {
+            float v = (float) ((y + 0.5) / scale);
+            for (int x = 0; x < w; x++) {
+                float u = (float) ((x + 0.5) / scale);
+                float d = 32.0f;
+                for (String e : edges) {
+                    switch (e) {
+                        case "T" -> d = Math.min(d, v);
+                        case "B" -> d = Math.min(d, 16.0f - v);
+                        case "L" -> d = Math.min(d, u);
+                        case "R" -> d = Math.min(d, 16.0f - u);
+                    }
+                }
+                for (String c : corners) {
+                    switch (c) {
+                        case "TL" -> d = Math.min(d, (float) Math.hypot(u, v));
+                        case "TR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, v));
+                        case "BL" -> d = Math.min(d, (float) Math.hypot(u, 16.0f - v));
+                        case "BR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, 16.0f - v));
+                    }
+                }
+                dist[y * w + x] = d;
+            }
+        }
+
+        boolean[] mask = new boolean[w * w];
+        boolean darkenRim = false;
+        int cell2 = Math.max(1, (int) Math.round(2.0 * scale));
+        int cell3 = Math.max(1, (int) Math.round(3.0 * scale));
+
+        if ("veins".equals(archetype)) {
+            if (blockName.contains("sculk")) {
+                float[] nWave = smoothNoise(w, 6, seed);
+                boolean[] anchor = new boolean[w * w];
+                boolean[] allowed = new boolean[w * w];
+                for (int i = 0; i < w * w; i++) {
+                    int x = i % w, y = i / w;
+                    int argb = src.getPixel(x, y);
+                    boolean srcAlpha = ((argb >>> 24) & 0xFF) > 127;
+                    float reach = 2.4f + 1.4f * nWave[i];
+                    boolean spatial = dist[i] < reach || (isCornerOnly && dist[i] < 2.6f);
+                    anchor[i] = dist[i] < 0.85f;
+                    allowed[i] = anchor[i] || (spatial && srcAlpha);
+                }
+                // 4-connected flood-fill from anchor
+                boolean[] conn = anchor.clone();
+                boolean changed = true;
+                while (changed) {
+                    changed = false;
+                    for (int y = 0; y < w; y++) {
+                        for (int x = 0; x < w; x++) {
+                            int p = y * w + x;
+                            if (conn[p] || !allowed[p]) continue;
+                            if ((x > 0 && conn[p - 1]) || (x < w - 1 && conn[p + 1])
+                                    || (y > 0 && conn[p - w]) || (y < w - 1 && conn[p + w])) {
+                                conn[p] = true;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                mask = conn;
+            } else {
+                float[] nLow = smoothNoise(w, 6, seed);
+                float[] scores = new float[w * w];
+                for (int i = 0; i < w * w; i++) {
+                    int argb = src.getPixel(i % w, i / w);
+                    float r = ((argb >> 16) & 0xFF) / 255f;
+                    float g = ((argb >> 8) & 0xFF) / 255f;
+                    float b = (argb & 0xFF) / 255f;
+                    float cmax = Math.max(r, Math.max(g, b));
+                    float cmin = Math.min(r, Math.min(g, b));
+                    float sat = cmax > 1e-5f ? (cmax - cmin) / cmax : 0f;
+                    scores[i] = 0.60f * cmax + 0.40f * sat;
+                }
+                float[] sorted = scores.clone();
+                Arrays.sort(sorted);
+                float p66 = sorted[(int) (sorted.length * 0.66)];
+                for (int i = 0; i < w * w; i++) {
+                    float ridge = 1.0f - Math.abs(2.0f * nLow[i] - 1.0f);
+                    boolean baseCrust = dist[i] < (1.1f + 0.9f * nLow[i]);
+                    boolean tendril = dist[i] < 5.4f && scores[i] >= p66 && ridge > (0.32f + 0.06f * dist[i]);
+                    mask[i] = baseCrust || tendril || (isCornerOnly && dist[i] < 2.2f && (scores[i] >= p66 || dist[i] < 1.3f));
+                }
+            }
+        } else if ("overhang".equals(archetype)) {
+            darkenRim = true;
+            float[] nWave = smoothNoise(w, 6, seed);
+            float[] nStep = clusteredNoise(w, cell2, seed + 19);
+            float[] nTuft = clusteredNoise(w, cell2, seed + 29);
+            double phase = (Math.abs(seed) % 100) * 0.0628;
+            for (int y = 0; y < w; y++) {
+                double v = (y + 0.5) / scale;
+                double envV = Math.sin(Math.PI * Math.min(16.0, Math.max(0.0, v)) / 16.0);
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    double envU = Math.sin(Math.PI * Math.min(16.0, Math.max(0.0, u)) / 16.0);
+                    double env = (edges.length == 1 && (edges[0].equals("L") || edges[0].equals("R"))) ? envV
+                            : (edges.length == 1 && (edges[0].equals("T") || edges[0].equals("B"))) ? envU
+                            : Math.max(envU, envV);
+                    int i = y * w + x;
+                    if (isCornerOnly) {
+                        mask[i] = dist[i] < 1.5f;
+                    } else if (blockName.contains("snow")) {
+                        double drift = 1.5 + 3.0 * env * (0.5 + 0.5 * Math.sin((u + v) * (2.0 * Math.PI / 16.0) + phase));
+                        mask[i] = dist[i] < 1.0f || dist[i] < drift;
+                    } else {
+                        double depth = 1.5 + 3.0 * env * (0.65 * nWave[i] + 0.35 * nStep[i]);
+                        boolean tuft = env > 0.25 && dist[i] < depth + 1.2 && nTuft[i] > 0.68f;
+                        mask[i] = dist[i] < 1.0f || dist[i] < depth || tuft;
+                    }
+                }
+            }
+        } else if ("scatter".equals(archetype)) {
+            float[] nLobe = smoothNoise(w, 5, seed);
+            float[] clump2 = clusteredNoise(w, cell2, seed + 3);
+            float[] clump3 = clusteredNoise(w, cell3, seed + 41);
+            for (int y = 0; y < w; y++) {
+                double v = (y + 0.5) / scale;
+                double envV = Math.sin(Math.PI * Math.min(16.0, Math.max(0.0, v)) / 16.0);
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    double envU = Math.sin(Math.PI * Math.min(16.0, Math.max(0.0, u)) / 16.0);
+                    double env = (edges.length == 1 && (edges[0].equals("L") || edges[0].equals("R"))) ? envV
+                            : (edges.length == 1 && (edges[0].equals("T") || edges[0].equals("B"))) ? envU
+                            : Math.max(envU, envV);
+                    int i = y * w + x;
+                    if (isCornerOnly) {
+                        mask[i] = dist[i] < 1.5f;
+                    } else {
+                        double maxR = 1.5 + env * (1.8 + 1.8 * nLobe[i]);
+                        double t = Math.max(0.0, Math.min(1.0, (dist[i] - 1.5) / Math.max(0.5, maxR - 1.5)));
+                        double density = Math.pow(1.0 - t, 1.05);
+                        double clump = 0.55 * clump2[i] + 0.45 * clump3[i];
+                        mask[i] = dist[i] < 1.5f || (dist[i] < maxR && clump < density * 0.94);
+                    }
+                }
+            }
+        } else if ("brick_large".equals(archetype) || "brick_small".equals(archetype)) {
+            darkenRim = true;
+            double fallback = "brick_large".equals(archetype) ? 8.0 : 4.0;
+            int[] bands = detectHorizontalBands(src, fallback);
+            for (int y = 0; y < w; y++) {
+                int bh = (int) (((bands[y] * 73856093L) ^ seed) & 0xFF);
+                double hReach = "brick_large".equals(archetype) ? 2.5 + (bh % 4) : 2.0 + (bh % 3);
+                double v = (y + 0.5) / scale;
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    boolean hit = false;
+                    for (String e : edges) {
+                        if (e.equals("L") && u < hReach) hit = true;
+                        if (e.equals("R") && (16.0 - u) < hReach) hit = true;
+                        if (e.equals("T") && v < 1.0) hit = true;
+                        if (e.equals("B") && (16.0 - v) < 1.0) hit = true;
+                    }
+                    for (String c : corners) {
+                        if (c.equals("TL") && u < hReach * 0.6 && v < 2.0) hit = true;
+                        if (c.equals("TR") && (16.0 - u) < hReach * 0.6 && v < 2.0) hit = true;
+                        if (c.equals("BL") && u < hReach * 0.6 && (16.0 - v) < 2.0) hit = true;
+                        if (c.equals("BR") && (16.0 - u) < hReach * 0.6 && (16.0 - v) < 2.0) hit = true;
+                    }
+                    mask[y * w + x] = hit;
+                }
+            }
+        } else if ("plank_stagger".equals(archetype)) {
+            darkenRim = true;
+            int[] bands = detectHorizontalBands(src, 4.0);
+            int maxBand = Arrays.stream(bands).max().orElse(3);
+            double tStart = ((Math.abs(seed) >> 4) % 2) * 8.0;
+            double bStart = (((Math.abs(seed) >> 5) + 1) % 2) * 8.0;
+            for (int y = 0; y < w; y++) {
+                int rh = (int) (((bands[y] * 83492791L) ^ seed) & 0xFF);
+                double hReach = 1.5 + (rh % 4) * 1.1;
+                for (int x = 0; x < w; x++) {
+                    double u = (x + 0.5) / scale;
+                    boolean hit = false;
+                    for (String e : edges) {
+                        if (e.equals("L") && u < hReach) hit = true;
+                        if (e.equals("R") && (16.0 - u) < hReach) hit = true;
+                        if (e.equals("T") && bands[y] == 0 && u >= tStart && u < tStart + 8.0) hit = true;
+                        if (e.equals("B") && bands[y] == maxBand && u >= bStart && u < bStart + 8.0) hit = true;
+                    }
+                    mask[y * w + x] = hit;
+                }
+            }
+        } else {
+            darkenRim = true;
+            float[] facet = clusteredNoise(w, cell2, seed + 7);
+            float[] wave = smoothNoise(w, 5, seed + 11);
+            for (int i = 0; i < w * w; i++) {
+                double reach = 1.2 + 2.8 * (0.5 * facet[i] + 0.5 * wave[i]);
+                mask[i] = dist[i] < 1.0f || dist[i] < reach || (isCornerOnly && dist[i] < 2.2f);
+            }
+        }
+
+        boolean[] eroded = darkenRim ? erode(mask, w, Math.max(1, (int) Math.round(0.8 * scale))) : null;
+        NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
+        for (int y = 0; y < w; y++) {
+            for (int x = 0; x < w; x++) {
+                int i = y * w + x;
+                int argb = src.getPixel(x, y);
+                if (!mask[i]) {
+                    out.setPixel(x, y, argb & 0x00FFFFFF);
+                } else {
+                    int solid = argb | 0xFF000000;
+                    if (eroded != null && !eroded[i]) {
+                        solid = darkenRgb(solid, 0.80);
+                    }
+                    out.setPixel(x, y, solid);
+                }
+            }
+        }
+        return out;
+    }
+
+    public static NativeImage generateSideLipTile(NativeImage sideImg, String blockName, int tileIdx) {
+        int w = sideImg.getWidth();
+        double scale = w / 16.0;
+        long seed = seedFor(blockName + "_side", tileIdx * 31 + 7);
+        String[] edges = TILE_EDGES[tileIdx];
+        float[] nWave = smoothNoise(w, 6, seed);
+        boolean[] mask = new boolean[w * w];
+        for (int y = 0; y < w; y++) {
+            for (int x = 0; x < w; x++) {
+                double u = (x + 0.5) / scale;
+                double d = 32.0;
+                for (String e : edges) {
+                    if (e.equals("L")) d = Math.min(d, u);
+                    if (e.equals("R")) d = Math.min(d, 16.0 - u);
+                }
+                int argb = sideImg.getPixel(x, y);
+                boolean alpha = ((argb >>> 24) & 0xFF) > 127;
+                double reach = 1.6 + 2.4 * nWave[y * w + x];
+                mask[y * w + x] = d < reach && alpha;
+            }
+        }
+        boolean[] eroded = erode(mask, w, Math.max(1, (int) Math.round(0.8 * scale)));
+        NativeImage out = new NativeImage(NativeImage.Format.RGBA, w, w, false);
+        for (int y = 0; y < w; y++) {
+            for (int x = 0; x < w; x++) {
+                int i = y * w + x;
+                int argb = sideImg.getPixel(x, y);
+                if (!mask[i]) {
+                    out.setPixel(x, y, argb & 0x00FFFFFF);
+                } else {
+                    int solid = argb | 0xFF000000;
+                    if (!eroded[i]) solid = darkenRgb(solid, 0.80);
+                    out.setPixel(x, y, solid);
+                }
+            }
+        }
+        return out;
+    }
+}
