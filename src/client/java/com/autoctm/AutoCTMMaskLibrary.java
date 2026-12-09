@@ -7,7 +7,9 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 // 17-tile continuity overlay mask generator (java port of mask_library.py)
 public final class AutoCTMMaskLibrary {
@@ -31,7 +33,53 @@ public final class AutoCTMMaskLibrary {
         img.setPixelRGBA(x, y, abgr);
     }
 
+    private static final Map<Integer, float[][]> DIST_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, short[]> BITMASK_16_CACHE = new ConcurrentHashMap<>();
+
     private AutoCTMMaskLibrary() {}
+
+    private static float[] getCachedBaseDist(int w, int tileIdx) {
+        float[][] table = DIST_CACHE.computeIfAbsent(w, res -> {
+            float[][] t = new float[17][res * res];
+            double scale = res / 16.0;
+            for (int ti = 0; ti < 17; ti++) {
+                String[] edges = TILE_EDGES[ti];
+                String[] corners = TILE_CORNERS[ti];
+                for (int y = 0; y < res; y++) {
+                    float v = (float) ((y + 0.5) / scale);
+                    for (int x = 0; x < res; x++) {
+                        float u = (float) ((x + 0.5) / scale);
+                        float d = 32.0f;
+                        for (String e : edges) {
+                            switch (e) {
+                                case "T" -> d = Math.min(d, v);
+                                case "B" -> d = Math.min(d, 16.0f - v);
+                                case "L" -> d = Math.min(d, u);
+                                case "R" -> d = Math.min(d, 16.0f - u);
+                            }
+                        }
+                        for (String c : corners) {
+                            switch (c) {
+                                case "TL" -> d = Math.min(d, (float) Math.hypot(u, v));
+                                case "TR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, v));
+                                case "BL" -> d = Math.min(d, (float) Math.hypot(u, 16.0f - v));
+                                case "BR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, 16.0f - v));
+                            }
+                        }
+                        t[ti][y * res + x] = d;
+                    }
+                }
+            }
+            return t;
+        });
+        return table[tileIdx];
+    }
+
+    private static boolean isBitmaskEligible(String archetype) {
+        return "overhang".equals(archetype) || "organic_overhang".equals(archetype)
+                || "scatter".equals(archetype) || "stone_chip".equals(archetype)
+                || "rug_fringe".equals(archetype);
+    }
 
     private static long seedFor(String name, int salt) {
         try {
@@ -174,40 +222,58 @@ public final class AutoCTMMaskLibrary {
     public static NativeImage generateTile(NativeImage src, String blockName, String archetype, int tileIdx, double distanceScale) {
         int w = src.getWidth();
         double scale = w / 16.0;
+        boolean darkenRim = "overhang".equals(archetype) || "organic_overhang".equals(archetype);
+        boolean useBitmask16 = w == 16 && Math.abs(distanceScale - 1.0) < 1e-4 && isBitmaskEligible(archetype);
+        String bitKey = useBitmask16 ? (blockName + "|" + archetype + "|" + tileIdx) : null;
+        if (useBitmask16) {
+            short[] cachedRows = BITMASK_16_CACHE.get(bitKey);
+            if (cachedRows != null) {
+                boolean[] mask = new boolean[256];
+                for (int y = 0; y < 16; y++) {
+                    int row = cachedRows[y] & 0xFFFF;
+                    for (int x = 0; x < 16; x++) {
+                        mask[y * 16 + x] = (row & (1 << x)) != 0;
+                    }
+                }
+                boolean[] eroded = darkenRim ? erode(mask, 16, 1) : null;
+                NativeImage out = new NativeImage(NativeImage.Format.RGBA, 16, 16, false);
+                for (int y = 0; y < 16; y++) {
+                    for (int x = 0; x < 16; x++) {
+                        int i = y * 16 + x;
+                        int argb = AutoCTMMaskLibrary.getArgb(src, x, y);
+                        if (!mask[i]) {
+                            AutoCTMMaskLibrary.setArgb(out, x, y, argb & 0x00FFFFFF);
+                        } else {
+                            int solid = argb | 0xFF000000;
+                            if (eroded != null && !eroded[i]) {
+                                solid = darkenRgb(solid, 0.80);
+                            }
+                            AutoCTMMaskLibrary.setArgb(out, x, y, solid);
+                        }
+                    }
+                }
+                return out;
+            }
+        }
+
         float invDist = (float) (1.0 / Math.max(0.25, distanceScale));
         long seed = seedFor(blockName, tileIdx * 31 + 7);
         String[] edges = TILE_EDGES[tileIdx];
         String[] corners = TILE_CORNERS[tileIdx];
         boolean isCornerOnly = corners.length > 0 && edges.length == 0;
 
-        float[] dist = new float[w * w];
-        for (int y = 0; y < w; y++) {
-            float v = (float) ((y + 0.5) / scale);
-            for (int x = 0; x < w; x++) {
-                float u = (float) ((x + 0.5) / scale);
-                float d = 32.0f;
-                for (String e : edges) {
-                    switch (e) {
-                        case "T" -> d = Math.min(d, v);
-                        case "B" -> d = Math.min(d, 16.0f - v);
-                        case "L" -> d = Math.min(d, u);
-                        case "R" -> d = Math.min(d, 16.0f - u);
-                    }
-                }
-                for (String c : corners) {
-                    switch (c) {
-                        case "TL" -> d = Math.min(d, (float) Math.hypot(u, v));
-                        case "TR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, v));
-                        case "BL" -> d = Math.min(d, (float) Math.hypot(u, 16.0f - v));
-                        case "BR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, 16.0f - v));
-                    }
-                }
-                dist[y * w + x] = d * invDist;
+        float[] baseDist = getCachedBaseDist(w, tileIdx);
+        float[] dist;
+        if (Math.abs(invDist - 1.0f) < 1e-4f) {
+            dist = baseDist;
+        } else {
+            dist = new float[w * w];
+            for (int i = 0; i < dist.length; i++) {
+                dist[i] = baseDist[i] * invDist;
             }
         }
 
         boolean[] mask = new boolean[w * w];
-        boolean darkenRim = false;
         int cell2 = Math.max(1, (int) Math.round(2.0 * scale));
         int cell3 = Math.max(1, (int) Math.round(3.0 * scale));
 
@@ -438,6 +504,18 @@ public final class AutoCTMMaskLibrary {
                 double reach = 1.2 + 2.8 * (0.5 * facet[i] + 0.5 * wave[i]);
                 mask[i] = dist[i] < 1.0f || dist[i] < reach || (isCornerOnly && dist[i] < 2.2f);
             }
+        }
+
+        if (useBitmask16) {
+            short[] rows = new short[16];
+            for (int y = 0; y < 16; y++) {
+                int r = 0;
+                for (int x = 0; x < 16; x++) {
+                    if (mask[y * 16 + x]) r |= (1 << x);
+                }
+                rows[y] = (short) r;
+            }
+            BITMASK_16_CACHE.putIfAbsent(bitKey, rows);
         }
 
         boolean[] eroded = darkenRim ? erode(mask, w, Math.max(1, (int) Math.round(0.8 * scale))) : null;
