@@ -157,7 +157,7 @@ public final class AutoCTMPackGenerator {
     private static String computeCacheKey(List<PackResources> packs, byte[] rulesBytes, AutoCTMConfig cfg) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         md.update(rulesBytes);
-        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
+        md.update((cfg.animatedOverlays + ":" + cfg.connectedGlass + ":" + cfg.glassGradients + ":" + cfg.connectedLogs + ":" + cfg.enableSlabsAndStairs + ":" + cfg.overlayDistance + ":" + cfg.woolStyle + ":" + cfg.sandStyle + ":" + cfg.disabledBlocks + ":" + cfg.enabledBlocks + ":" + cfg.disabledPairs + ":" + cfg.priorityOverrides + ":" + cfg.archetypeOverrides).getBytes(StandardCharsets.UTF_8));
         for (PackResources p : packs) {
             md.update(p.packId().getBytes(StandardCharsets.UTF_8));
         }
@@ -297,7 +297,12 @@ public final class AutoCTMPackGenerator {
                     StringBuilder props = new StringBuilder();
                     props.append("matchBlocks=").append(String.join(" ", validTargets)).append('\n');
                     props.append("method=overlay\ntiles=0-16\n");
-                    props.append("connectBlocks=").append(src.block()).append('\n');
+                    String connectBlocks = src.block();
+                    if (cfg.enableSlabsAndStairs && "planks".equals(src.family()) && src.block().endsWith("_planks")) {
+                        String stem = src.block().substring(0, src.block().length() - "_planks".length());
+                        connectBlocks = src.block() + " " + stem + "_slab " + stem + "_stairs";
+                    }
+                    props.append("connectBlocks=").append(connectBlocks).append('\n');
                     props.append("connect=block\nlayer=cutout\n");
                     if (src.faces() != null && !src.faces().equals("all")) {
                         props.append("faces=").append(src.faces()).append('\n');
@@ -317,7 +322,7 @@ public final class AutoCTMPackGenerator {
                         try (NativeImage outStrip = new NativeImage(NativeImage.Format.RGBA, w, w * frames, false)) {
                             for (int f = 0; f < frames; f++) {
                                 try (NativeImage frameIn = extractFrame(srcTex.fullStrip(), w, f);
-                                     NativeImage tile = AutoCTMMaskLibrary.generateTile(frameIn, src.block(), src.archetype(), i)) {
+                                     NativeImage tile = AutoCTMMaskLibrary.generateTile(frameIn, src.block(), src.archetype(), i, cfg.overlayDistance)) {
                                     int yOff = f * w;
                                     for (int y = 0; y < w; y++)
                                         for (int x = 0; x < w; x++)

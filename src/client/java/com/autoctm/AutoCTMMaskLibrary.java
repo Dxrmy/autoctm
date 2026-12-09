@@ -158,8 +158,13 @@ public final class AutoCTMMaskLibrary {
     }
 
     public static NativeImage generateTile(NativeImage src, String blockName, String archetype, int tileIdx) {
+        return generateTile(src, blockName, archetype, tileIdx, AutoCTMConfig.get().overlayDistance);
+    }
+
+    public static NativeImage generateTile(NativeImage src, String blockName, String archetype, int tileIdx, double distanceScale) {
         int w = src.getWidth();
         double scale = w / 16.0;
+        float invDist = (float) (1.0 / Math.max(0.25, distanceScale));
         long seed = seedFor(blockName, tileIdx * 31 + 7);
         String[] edges = TILE_EDGES[tileIdx];
         String[] corners = TILE_CORNERS[tileIdx];
@@ -187,7 +192,7 @@ public final class AutoCTMMaskLibrary {
                         case "BR" -> d = Math.min(d, (float) Math.hypot(16.0f - u, 16.0f - v));
                     }
                 }
-                dist[y * w + x] = d;
+                dist[y * w + x] = d * invDist;
             }
         }
 

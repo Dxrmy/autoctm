@@ -23,6 +23,7 @@ public final class AutoCTMConfig {
     public boolean connectedLogs = true;
     public boolean enableSlabsAndStairs = true;
     public boolean generateOnBoot = false;
+    public double overlayDistance = 1.0;
     public String woolStyle = "rug_fringe";
     public String sandStyle = "powder_scatter";
     public Set<String> disabledBlocks = new HashSet<>();
@@ -55,6 +56,8 @@ public final class AutoCTMConfig {
                     if (cfg.excludedPacks == null) cfg.excludedPacks = new HashSet<>();
                     if (cfg.woolStyle == null) cfg.woolStyle = "rug_fringe";
                     if (cfg.sandStyle == null) cfg.sandStyle = "powder_scatter";
+                    if (cfg.overlayDistance <= 0.0) cfg.overlayDistance = 1.0;
+                    cfg.overlayDistance = Math.max(0.4, Math.min(2.0, cfg.overlayDistance));
                     return cfg;
                 }
             } catch (Exception e) {

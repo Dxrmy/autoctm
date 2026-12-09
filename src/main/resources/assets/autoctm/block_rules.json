@@ -244,17 +244,7 @@
       "priority": 840,
       "faces": "top",
       "side_lip_texture": "grass_block_snow",
-      "bottom_derivative": "minecraft:dirt",
-      "allowed_targets": [
-        "minecraft:grass_block",
-        "minecraft:dirt",
-        "minecraft:coarse_dirt",
-        "minecraft:rooted_dirt",
-        "minecraft:podzol",
-        "minecraft:mycelium",
-        "minecraft:mud",
-        "minecraft:packed_mud"
-      ]
+      "bottom_derivative": "minecraft:dirt"
     },
     {
       "block": "minecraft:grass_block",
@@ -272,16 +262,7 @@
       "tintBlock": "minecraft:grass_block",
       "side_lip_texture": "grass_block_side_overlay",
       "side_lip_allow_alpha": true,
-      "bottom_derivative": "minecraft:dirt",
-      "allowed_targets": [
-        "minecraft:dirt",
-        "minecraft:coarse_dirt",
-        "minecraft:rooted_dirt",
-        "minecraft:podzol",
-        "minecraft:mycelium",
-        "minecraft:mud",
-        "minecraft:packed_mud"
-      ]
+      "bottom_derivative": "minecraft:dirt"
     },
     {
       "block": "minecraft:mycelium",
@@ -415,7 +396,7 @@
       "texture": "sand",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 600,
+      "priority": 835,
       "can_overlay_families": [
         "terrain",
         "wool",
@@ -427,7 +408,7 @@
       "texture": "red_sand",
       "archetype": "scatter",
       "family": "terrain",
-      "priority": 580,
+      "priority": 830,
       "can_overlay_families": [
         "terrain",
         "wool",
@@ -904,7 +885,7 @@
       "texture": "suspicious_sand_0",
       "archetype": "sand",
       "family": "terrain",
-      "priority": 690,
+      "priority": 825,
       "can_overlay_families": [
         "terrain",
         "wool",
@@ -2554,6 +2535,400 @@
       "family": "logs",
       "priority": 200,
       "target_only": true
+    },
+    {
+      "block": "minecraft:dirt_path",
+      "texture": "dirt_path_top",
+      "archetype": "scatter",
+      "family": "terrain",
+      "priority": 720,
+      "faces": "top",
+      "can_overlay_families": [
+        "terrain",
+        "wool",
+        "copper"
+      ],
+      "side_lip_texture": "dirt_path_side"
+    },
+    {
+      "block": "minecraft:white_carpet",
+      "texture": "white_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 919,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:white_concrete",
+      "texture": "white_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:light_gray_carpet",
+      "texture": "light_gray_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 918,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:light_gray_concrete",
+      "texture": "light_gray_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:gray_carpet",
+      "texture": "gray_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 917,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:gray_concrete",
+      "texture": "gray_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:black_carpet",
+      "texture": "black_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 916,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:black_concrete",
+      "texture": "black_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:brown_carpet",
+      "texture": "brown_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 915,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:brown_concrete",
+      "texture": "brown_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:red_carpet",
+      "texture": "red_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 914,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:red_concrete",
+      "texture": "red_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:orange_carpet",
+      "texture": "orange_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 913,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:orange_concrete",
+      "texture": "orange_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:yellow_carpet",
+      "texture": "yellow_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 912,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:yellow_concrete",
+      "texture": "yellow_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:lime_carpet",
+      "texture": "lime_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 911,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:lime_concrete",
+      "texture": "lime_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:green_carpet",
+      "texture": "green_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 910,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:green_concrete",
+      "texture": "green_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:cyan_carpet",
+      "texture": "cyan_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 909,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:cyan_concrete",
+      "texture": "cyan_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:light_blue_carpet",
+      "texture": "light_blue_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 908,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:light_blue_concrete",
+      "texture": "light_blue_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:blue_carpet",
+      "texture": "blue_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 907,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:blue_concrete",
+      "texture": "blue_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:purple_carpet",
+      "texture": "purple_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 906,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:purple_concrete",
+      "texture": "purple_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:magenta_carpet",
+      "texture": "magenta_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 905,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:magenta_concrete",
+      "texture": "magenta_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:pink_carpet",
+      "texture": "pink_wool",
+      "archetype": "rug_fringe",
+      "family": "wool",
+      "priority": 904,
+      "faces": "top",
+      "can_overlay_families": [
+        "planks",
+        "bricks",
+        "terrain",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:pink_concrete",
+      "texture": "pink_concrete",
+      "archetype": "stone_chip",
+      "family": "terrain",
+      "priority": 100,
+      "target_only": true
+    },
+    {
+      "block": "minecraft:moss_carpet",
+      "texture": "moss_block",
+      "archetype": "organic_overhang",
+      "family": "terrain",
+      "priority": 860,
+      "faces": "top",
+      "can_overlay_families": [
+        "terrain",
+        "planks",
+        "bricks",
+        "wool"
+      ]
+    },
+    {
+      "block": "minecraft:pale_moss_carpet",
+      "texture": "pale_moss_block",
+      "archetype": "organic_overhang",
+      "family": "terrain",
+      "priority": 850,
+      "faces": "top",
+      "can_overlay_families": [
+        "terrain",
+        "planks",
+        "bricks",
+        "wool"
+      ]
     }
   ],
   "connected_glass": {

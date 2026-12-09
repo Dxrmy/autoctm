@@ -2,6 +2,7 @@ package com.autoctm;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -351,6 +352,26 @@ public class AutoCTMScreen extends Screen {
                     reloadRulePreview();
                     init();
                 });
+
+        double normDist = Math.max(0.0, Math.min(1.0, (cfg.overlayDistance - 0.4) / 1.6));
+        AbstractSliderButton distSlider = new AbstractSliderButton(rx, cy + 120, 258, 18,
+                Component.literal(String.format("Overlay Reach: %.2fx", cfg.overlayDistance)), normDist) {
+            @Override
+            protected void updateMessage() {
+                setMessage(Component.literal(String.format("Overlay Reach: %.2fx", cfg.overlayDistance)));
+            }
+
+            @Override
+            protected void applyValue() {
+                double raw = 0.4 + this.value * 1.6;
+                cfg.overlayDistance = Math.round(raw * 20.0) / 20.0;
+                cfg.save();
+                AutoCTMPackGenerator.clearCache();
+                refreshPreviewTexture();
+            }
+        };
+        distSlider.setTooltip(Tooltip.create(Component.literal("Adjust how far overlays reach across adjacent blocks (0.40x to 2.00x).")));
+        addRenderableWidget(distSlider);
     }
 
     @Override
