@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
-// block tags autoctm watches. drop your blocks in data/autoctm/tags/block/*.json
+// block tags autoctm watches. drop your blocks in data/autoctm/tags/blocks/*.json
 // and they connect with zero java dependency. use AutoCTMApi if you need custom overrides.
 public final class AutoCTMTags {
     private AutoCTMTags() {}
