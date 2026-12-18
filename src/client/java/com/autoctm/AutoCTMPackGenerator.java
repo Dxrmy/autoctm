@@ -178,6 +178,14 @@ public final class AutoCTMPackGenerator {
             {4, 1}, {2, 1}, {3, 2}, {5, 2}, {3, 1}, {4, 2}, {0, 2}, {1, 2}, {2, 2}
     };
 
+    private static boolean isRegisteredBlock(String blockId) {
+        String[] parts = blockId.split(":");
+        ResourceLocation id = (parts.length >= 2 && !parts[1].contains("="))
+                ? new ResourceLocation(parts[0], parts[1])
+                : new ResourceLocation(parts[0]);
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id);
+    }
+
     private static boolean isModLoaded(String id) {
         return net.minecraftforge.fml.ModList.get().isLoaded(id);
     }
@@ -443,6 +451,7 @@ public final class AutoCTMPackGenerator {
                     if (srcTex == null) continue;
                     List<String> validTargets = new ArrayList<>();
                     for (AutoCTMRules.BlockRule dst : targets) {
+                        if (!isRegisteredBlock(dst.block())) continue;
                         try (NativeImage dt = loadSolidTexture(packs, dst.texture(), dst.allowAlpha())) {
                             if (dt != null) validTargets.add(dst.block());
                         }
@@ -513,7 +522,8 @@ public final class AutoCTMPackGenerator {
                     String connectBlocks = src.block();
                     if (cfg.enableSlabsAndStairs && "planks".equals(src.family()) && src.block().endsWith("_planks")) {
                         String stem = src.block().substring(0, src.block().length() - "_planks".length());
-                        connectBlocks = src.block() + " " + stem + "_slab " + stem + "_stairs";
+                        if (isRegisteredBlock(stem + "_slab")) connectBlocks += " " + stem + "_slab";
+                        if (isRegisteredBlock(stem + "_stairs")) connectBlocks += " " + stem + "_stairs";
                     }
                     props.append("connectBlocks=").append(connectBlocks).append('\n');
                     props.append("connect=block\nlayer=cutout\n");

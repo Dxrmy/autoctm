@@ -236,59 +236,65 @@ public final class AutoCTMRules {
                             continue;
                         }
                         if (path.endsWith("_slab") || path.endsWith("_stairs") || path.endsWith("_wall")
-                                || path.endsWith("_fence") || path.endsWith("_door") || path.endsWith("_trapdoor")) {
+                                || path.endsWith("_fence") || path.endsWith("_door") || path.endsWith("_trapdoor")
+                                || path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem") || path.endsWith("_hyphae")
+                                || path.endsWith("_balloon") || path.endsWith("_present") || path.endsWith("_roof")
+                                || path.endsWith("_pumpkin") || path.endsWith("_casing") || path.endsWith("_bookshelf")
+                                || path.endsWith("_lamp") || path.endsWith("_light") || path.endsWith("_lantern")
+                                || path.endsWith("_plate") || path.endsWith("_sheet") || path.endsWith("_blueprint_block")
+                                || path.endsWith("_box") || path.endsWith("_table")) {
                             continue;
                         }
 
+                        int h = Math.floorMod(blkId.hashCode(), 1000);
                         String fam = "terrain";
                         String arch = "stone_chip";
-                        int prio = 250;
+                        int prio = 230 + (h % 49);
                         String faces = null;
                         Set<String> canOverlay = null;
 
-                        if (st == SoundType.WOOD || path.contains("planks")) {
-                            if (path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem")) continue;
-                            fam = "planks";
-                            arch = "plank_stagger";
-                            prio = 420;
-                        } else if (path.contains("brick") || path.contains("tile") || st == SoundType.DEEPSLATE_BRICKS || st == SoundType.NETHER_BRICKS) {
+                        if (path.contains("brick") || path.contains("tile") || st == SoundType.DEEPSLATE_BRICKS || st == SoundType.NETHER_BRICKS) {
                             fam = "bricks";
                             arch = "brick_large";
-                            prio = 480;
+                            prio = 450 + (h % 39);
+                        } else if (st == SoundType.WOOD || path.contains("planks")) {
+                            fam = "planks";
+                            arch = "plank_stagger";
+                            prio = 400 + (h % 39);
                         } else if (st == SoundType.WOOL || path.contains("wool") || path.contains("carpet")) {
                             fam = "wool";
                             arch = "rug_fringe";
-                            prio = 900;
+                            prio = 880 + (h % 20);
                             faces = "top";
                             canOverlay = Set.of("planks", "bricks", "terrain", "wool");
-                        } else if (st == SoundType.GRASS || st == SoundType.MOSS || path.contains("grass") || path.contains("moss") || path.contains("mycelium") || path.contains("nylium")) {
-                            arch = "organic_overhang";
-                            prio = 810;
-                            faces = "top";
-                            canOverlay = Set.of("terrain", "wool", "copper");
-                        } else if (st == SoundType.SNOW || path.contains("snow")) {
-                            arch = "organic_overhang";
-                            prio = 880;
-                            canOverlay = Set.of("terrain", "wool", "copper");
-                        } else if (st == SoundType.SAND || path.contains("sand")) {
-                            arch = "scatter";
-                            prio = 825;
-                            canOverlay = Set.of("terrain", "wool", "copper");
-                        } else if (st == SoundType.GRAVEL || st == SoundType.MUD || st == SoundType.ROOTED_DIRT || path.contains("dirt") || path.contains("mud") || path.contains("soil")) {
-                            arch = "scatter";
-                            prio = 670;
-                            canOverlay = Set.of("terrain", "wool", "copper");
                         } else if (st == SoundType.SCULK) {
                             arch = "veins";
-                            prio = 980;
+                            prio = 970 + (h % 25);
                             canOverlay = Set.of("terrain");
+                        } else if (st == SoundType.SNOW || path.contains("snow")) {
+                            arch = "organic_overhang";
+                            prio = 875 + (h % 20);
+                            canOverlay = Set.of("terrain", "wool", "copper");
+                        } else if ((st == SoundType.SAND || path.contains("sand")) && !path.contains("sandstone")) {
+                            arch = "scatter";
+                            prio = 821 + (h % 9);
+                            canOverlay = Set.of("terrain", "wool", "copper");
+                        } else if (st == SoundType.GRASS || st == SoundType.MOSS || path.contains("grass") || path.contains("overgrown") || path.contains("podzol") || (path.contains("moss") && !path.contains("mossy")) || path.contains("mycelium") || path.contains("nylium")) {
+                            arch = "organic_overhang";
+                            prio = 801 + (h % 19);
+                            faces = "top";
+                            canOverlay = Set.of("terrain", "wool", "copper");
+                        } else if (st == SoundType.GRAVEL || st == SoundType.MUD || st == SoundType.ROOTED_DIRT || path.contains("dirt") || path.contains("mud") || path.contains("soil") || path.contains("peat")) {
+                            arch = "scatter";
+                            prio = 640 + (h % 39);
+                            canOverlay = Set.of("terrain", "wool", "copper");
                         } else if (st == SoundType.COPPER || path.contains("copper")) {
                             fam = "copper";
                             arch = "stone_chip";
-                            prio = 500;
-                        } else if (st == SoundType.STONE || st == SoundType.DEEPSLATE || st == SoundType.BASALT || st == SoundType.NETHERRACK || st == SoundType.TUFF || st == SoundType.CALCITE) {
+                            prio = 500 + (h % 19);
+                        } else if (st == SoundType.STONE || st == SoundType.DEEPSLATE || st == SoundType.BASALT || st == SoundType.NETHERRACK || st == SoundType.TUFF || st == SoundType.CALCITE || path.contains("mossy")) {
                             arch = "stone_chip";
-                            prio = 340;
+                            prio = 310 + (h % 49);
                         }
 
                         byBlock.put(blkId, new BlockRule(
