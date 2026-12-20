@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:bricks",
-    "minecraft:cinnabar_bricks",
     "minecraft:cracked_deepslate_bricks",
     "minecraft:cracked_deepslate_tiles",
     "minecraft:cracked_nether_bricks",
@@ -18,9 +17,6 @@
     "minecraft:prismarine_bricks",
     "minecraft:quartz_bricks",
     "minecraft:red_nether_bricks",
-    "minecraft:resin_bricks",
-    "minecraft:stone_bricks",
-    "minecraft:sulfur_bricks",
-    "minecraft:tuff_bricks"
+    "minecraft:stone_bricks"
   ]
 }
